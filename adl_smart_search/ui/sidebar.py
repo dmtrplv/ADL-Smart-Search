@@ -36,6 +36,7 @@ from adl_smart_search.ui.indexing import (
     delete_field_index_files,
 )
 from adl_smart_search.ui.llm_provider import (
+    CHAT_PROVIDER_LABELS,
     CHAT_PROVIDER_OPTIONS,
     CORP_API_KIND,
     GIGACHAT_MODEL_OPTIONS,
@@ -863,14 +864,14 @@ def _render_api_base_key_model(
 
     if kind == "openai_compatible":
         out["openai_base_url"] = st.text_input(
-            "API base url",
+            "Base URL (ИИ Соцблока)",
             value=st.session_state.get("openai_base_url", ""),
-            help="Напр.: https://host.example/v1",
+            help="Напр.: https://ai.mos.social/api — к нему добавляется /chat/completions.",
             key="openai_base_url",
             autocomplete="openai_base_url",
         )
         out["openai_api_key"] = st.text_input(
-            "API key",
+            "API key (ИИ Соцблока)",
             value=st.session_state.get("openai_api_key", ""),
             type="password",
             help="Храните в .env (`OPENAI_API_KEY`); поле — только для текущей сессии.",
@@ -878,14 +879,15 @@ def _render_api_base_key_model(
             autocomplete="off",
         )
         out["openai_model"] = st.text_input(
-            "API model",
+            "Модель (ИИ Соцблока)",
             value=st.session_state.get("openai_model", ""),
+            help="ID модели, напр. Qwen4.",
             key="openai_model",
             autocomplete="openai_model",
         )
         if bool(st.session_state.get("llm_aux_model_enabled", False)):
             out["openai_aux_model"] = st.text_input(
-                "API model (перевод/расширение)",
+                "Модель перевода/расширения (ИИ Соцблока)",
                 value=(
                     st.session_state.get("openai_aux_model", "")
                     or st.session_state.get("openai_model", "")
@@ -1859,7 +1861,7 @@ def render_dev_settings(
             st.radio(
                 "Провайдер по умолчанию",
                 options=list(CHAT_PROVIDER_OPTIONS),
-                format_func=lambda kind: {"gigachat": "ГигаЧат", "corp_async": "МЭШ.ИИ.Хаб"}[kind],
+                format_func=lambda kind: CHAT_PROVIDER_LABELS.get(kind, kind),
                 horizontal=True,
                 key="chat_provider",
                 help=(
@@ -1974,8 +1976,12 @@ def render_dev_settings(
                 api_model = st.session_state.get("api_model", "")
                 corp_provider = st.session_state.get("corp_provider", "") or ""
             else:
-                # API mode: настройки обоих провайдеров редактируются всегда,
+                # API mode: настройки всех провайдеров редактируются всегда,
                 # активного выбирает радиокнопка в чате.
+                st.markdown("**ИИ Соцблока**")
+                openai_fields = _render_api_base_key_model(
+                    cfg, catalog, provider_options, kind="openai_compatible"
+                )
                 st.markdown("**МЭШ.ИИ.Хаб**")
                 corp_fields = _render_api_base_key_model(
                     cfg, catalog, provider_options, kind="corp_async"
@@ -2024,11 +2030,6 @@ def render_dev_settings(
                 gigachat_max_tokens = gc["gigachat_max_tokens"]
                 gigachat_context_window = gc["gigachat_context_window"]
                 gigachat_aux_model = gc["gigachat_aux_model"]
-
-                with st.expander("OpenAI-совместимый API (только dev)", expanded=False):
-                    openai_fields = _render_api_base_key_model(
-                        cfg, catalog, provider_options, kind="openai_compatible"
-                    )
 
                 api_fields = {**corp_fields, **openai_fields}
                 api_base_url = api_fields["api_base_url"]

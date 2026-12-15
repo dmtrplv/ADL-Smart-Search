@@ -15,7 +15,7 @@ def test_default_config_values():
     assert cfg.corp_catalog_path == "./config/corp_catalog.json"
     assert cfg.corp_providers == ""
     assert cfg.api_kind == ""
-    assert cfg.chat_provider == "corp_async"
+    assert cfg.chat_provider == "openai_compatible"
     assert cfg.gigachat_scope == "GIGACHAT_API_PERS"
     assert cfg.gigachat_model == "GigaChat-2"
     assert cfg.llm_mode == "api"
@@ -49,7 +49,7 @@ def test_from_env_reads_only_llm_secrets(monkeypatch):
     assert cfg.llm_mode == "api"
     # Адрес и провайдер по умолчанию из окружения не подставляются.
     assert cfg.api_base_url == ""
-    assert cfg.chat_provider == "corp_async"
+    assert cfg.chat_provider == "openai_compatible"
 
 
 def test_from_env_reads_new_keys(monkeypatch):

@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "1.0.1",
+  "version": "1.1.0",
   "channel": "stable",
-  "published_at": "2026-11-20T08:48:00+00:00",
-  "notes": "# ADL Smart Search 1.0.1\n\nХотфикс к 1.0.0.\n\n- Исправлен выбор папки репозитория через кнопку «Обзор» на русской Windows. Раньше путь с кириллицей (например, `Рабочий стол` или `OneDrive`) возвращался в OEM-кодировке и отображался как `ђ“вЄ© …`, из-за чего приложение не находило `config/` и `data/`. Теперь диалог явно отдаёт путь в UTF-8, и репозиторий на рабочем столе подключается корректно.\n\nДанные, индексы и `config/` при обновлении не затрагиваются.",
+  "published_at": "2026-12-15T14:57:40+00:00",
+  "notes": "# ADL Smart Search 1.1.0\n\nНовый основной провайдер ИИ — **«ИИ Соцблока»**.\n\n## Что нового\n\n- Добавлена поддержка корпоративного OpenAI-совместимого провайдера **«ИИ Соцблока»** (endpoint `https://ai.mos.social/api`, модель `Qwen4`, ключ — `OPENAI_API_KEY` в `config/.env`).\n- «ИИ Соцблока» стоит первым в списке провайдеров и выбран по умолчанию (`chat_provider: \"openai_compatible\"` в `config/llm.json`).\n- Порядок провайдеров: **ИИ Соцблока → ГигаЧат → МЭШ.ИИ.Хаб**. ГигаЧат и МЭШ.ИИ.Хаб сохранены.\n- В dev-настройках → «LLM» блок «ИИ Соцблока» вынесен первым: base URL, API key (только на сессию), модель и отдельная модель для перевода/расширения.\n- В чате обновлены подписи и подсказка переключателя провайдеров.\n\n## Обновление\n\nОбновление с 1.0.1 поддерживается автоматически: приложение увидит 1.1.0, скачает дельту или полный архив и перезапустится. Данные, индексы и `config/` при обновлении не затрагиваются.",
   "managed_roots": [
     "ADL-Smart-Search.exe",
     "ADL-Smart-Search-Updater.exe",
@@ -15,13 +15,13 @@
   "files": [
     {
       "path": "ADL-Smart-Search-Updater.exe",
-      "size": 11113575,
-      "sha256": "25957a30e07f305ef4e866d789b0579f507eef1f2182b3fb1d30faf12e77747f"
+      "size": 11114343,
+      "sha256": "b0122c28cfcf2330c0a2d67ec0211686b1edc8819674208cd304a08c8846c254"
     },
     {
       "path": "ADL-Smart-Search.exe",
-      "size": 73408954,
-      "sha256": "e57c35ad7e112b996dbaf55a1f0683a818cfeb703ec1a66420c1917177c10779"
+      "size": 73408958,
+      "sha256": "51ee591495e1ab8e18be1ac1d1bd6dba42e8259a4b5623f553dddfb8b72bc8a4"
     },
     {
       "path": "_internal/81d243bd2c585b0f4821__mypyc.cp312-win_amd64.pyd",
@@ -65,8 +65,8 @@
     },
     {
       "path": "_internal/README.md",
-      "size": 60352,
-      "sha256": "9d2056b11c78d870a2a22b25d1ac29a41267ed996b3bdf6d27fea9078fd31c5d"
+      "size": 61945,
+      "sha256": "786a9f8adeecffabbdc4abf7e0c3cf7ed3bc9012dc24ce16c93b490b5909d901"
     },
     {
       "path": "_internal/VCOMP140.DLL",
@@ -161,7 +161,7 @@
     {
       "path": "_internal/adl_smart_search/__init__.py",
       "size": 230,
-      "sha256": "62d4ef6fd174a9bc5c881e5db0f01c420c449d28ac7839cf36c505748b24282d"
+      "sha256": "0456435fbc04975dcededd6c7b9f778cf307f984abcf80183e59c2e3a794fe9e"
     },
     {
       "path": "_internal/adl_smart_search/adl_parser.py",
@@ -190,8 +190,8 @@
     },
     {
       "path": "_internal/adl_smart_search/config.py",
-      "size": 9670,
-      "sha256": "bec7152a6e5f95429101cd4a895182b3f8156b7e5de2a4c93c415c55a39b58c4"
+      "size": 9677,
+      "sha256": "b1b2049e7f5d6b2c371e2ebcf4c6eee5170dfde839f516da8916ec68de7e9909"
     },
     {
       "path": "_internal/adl_smart_search/context_builder.py",
@@ -300,13 +300,13 @@
     },
     {
       "path": "_internal/adl_smart_search/ui/llm_provider.py",
-      "size": 25722,
-      "sha256": "ad993fe6a97a28d5793284a7527dc5c07d80e8c7bd5a214b72f7b8bbb00b4f67"
+      "size": 26038,
+      "sha256": "708f88288b2c1e2242624beba889a28ed5b9e970d02648d1141ea1edf63726a5"
     },
     {
       "path": "_internal/adl_smart_search/ui/search_tab.py",
-      "size": 95839,
-      "sha256": "a6f279647a22aa42109191c401a7cf1f479f8ee94db1cb6d2b29e514751f7bac"
+      "size": 97704,
+      "sha256": "11cd204741fb3cdb350818056d257d0ef602c12bec6b2eff616e4718512d9537"
     },
     {
       "path": "_internal/adl_smart_search/ui/settings.py",
@@ -315,8 +315,8 @@
     },
     {
       "path": "_internal/adl_smart_search/ui/sidebar.py",
-      "size": 104374,
-      "sha256": "28f864b15bb3007dc1069518f423f1db72539383cc5c26d2bea22b25adc88111"
+      "size": 104513,
+      "sha256": "a8e00cd015a930b22e85e3ff7d522fde1109f9e69d82a3a30c1a160aa5135417"
     },
     {
       "path": "_internal/adl_smart_search/ui/tab_archetypes.py",
@@ -421,7 +421,7 @@
     {
       "path": "_internal/base_library.zip",
       "size": 1333717,
-      "sha256": "eff18832cefbc02262852705d299ccf742ec854e478b29e28a4f2ec2d158c0e0"
+      "sha256": "5fe4726af789887dd1dad7be8c0a480680d03b9b49444f7e28953629d9de41dd"
     },
     {
       "path": "_internal/certifi/cacert.pem",
@@ -33081,30 +33081,30 @@
     {
       "path": "version.json",
       "size": 73,
-      "sha256": "46ce1af941699ed62a16642d63505bdb3c8ebf595e004f065c5541eccb572391"
+      "sha256": "45b8f3e1fb01a8a71ff8754ed9abed9b58531257e008672ac776baa0deec64bf"
     }
   ],
   "assets": {
     "full": {
-      "url": "https://github.com/dmtrplv/ADL-Smart-Search/releases/download/v1.0.1/ADL-Smart-Search-1.0.1-full.zip",
-      "size": 733756638,
-      "sha256": "35d4f8b8136fb7cd04f6651b976e5cbcc06c89e140c68cf83c9efc281255e76f"
+      "url": "https://github.com/dmtrplv/ADL-Smart-Search/releases/download/v1.1.0/ADL-Smart-Search-1.1.0-full.zip",
+      "size": 733758135,
+      "sha256": "95af142f94c238464a0225de524fe563dbf63d30257c604055baadd2e69decf4"
     },
     "deltas": {
-      "0.9.0": {
-        "url": "https://github.com/dmtrplv/ADL-Smart-Search/releases/download/v1.0.1/delta-0.9.0-to-1.0.1.zip",
-        "size": 84577425,
-        "sha256": "3324ebd54fa54d7e02d12fd0d5ed5debfa00d08955256a549559014ebe93cf7c"
-      },
       "0.9.1": {
-        "url": "https://github.com/dmtrplv/ADL-Smart-Search/releases/download/v1.0.1/delta-0.9.1-to-1.0.1.zip",
-        "size": 84577425,
-        "sha256": "3324ebd54fa54d7e02d12fd0d5ed5debfa00d08955256a549559014ebe93cf7c"
+        "url": "https://github.com/dmtrplv/ADL-Smart-Search/releases/download/v1.1.0/delta-0.9.1-to-1.1.0.zip",
+        "size": 84578497,
+        "sha256": "bba661ab8655d505b959cf208dc8469aa9aac6b2740536d83cab980c549ebc57"
       },
       "1.0.0": {
-        "url": "https://github.com/dmtrplv/ADL-Smart-Search/releases/download/v1.0.1/delta-1.0.0-to-1.0.1.zip",
-        "size": 84316305,
-        "sha256": "d85dfae14abb8cbd8853414b15719bf7e7fee20d58f75f9aeb42f86c271393cd"
+        "url": "https://github.com/dmtrplv/ADL-Smart-Search/releases/download/v1.1.0/delta-1.0.0-to-1.1.0.zip",
+        "size": 84358627,
+        "sha256": "16f1e0e34208291ee604aade0c6b6b70cca86cf2ec371a4b5c1e5fa02b2d9cbd"
+      },
+      "1.0.1": {
+        "url": "https://github.com/dmtrplv/ADL-Smart-Search/releases/download/v1.1.0/delta-1.0.1-to-1.1.0.zip",
+        "size": 84354028,
+        "sha256": "7ccda8f84e16b6833fba7f7ca916e561ca1a36b43280df26be3860ddefce6230"
       }
     }
   }

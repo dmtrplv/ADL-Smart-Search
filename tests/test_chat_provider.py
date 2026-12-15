@@ -3,6 +3,7 @@ import json
 from streamlit.testing.v1 import AppTest
 
 from adl_smart_search.config import AppConfig
+from adl_smart_search.ui.llm_provider import CHAT_PROVIDER_LABELS, CHAT_PROVIDER_OPTIONS
 from adl_smart_search.ui.settings import apply_llm_settings
 
 APP = "app.py"
@@ -22,6 +23,11 @@ def _prepare(tmp_path, monkeypatch, *, chat_provider: str | None = None):
         (config_dir / "llm.json").write_text(
             json.dumps({"chat_provider": chat_provider}), encoding="utf-8"
         )
+
+
+def test_social_ai_provider_is_first_and_labeled():
+    assert CHAT_PROVIDER_OPTIONS == ("openai_compatible", "gigachat", "corp_async")
+    assert CHAT_PROVIDER_LABELS["openai_compatible"] == "ИИ Соцблока"
 
 
 def test_apply_llm_settings_reads_chat_provider():

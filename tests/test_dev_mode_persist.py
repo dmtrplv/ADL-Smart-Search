@@ -16,13 +16,29 @@ def _prepare(tmp_path, monkeypatch):
     monkeypatch.setenv("ADL_ENV_FILE", str(empty_env))
 
 
-def test_chat_provider_defaults_to_corp(tmp_path, monkeypatch):
+def test_chat_provider_defaults_to_social_ai(tmp_path, monkeypatch):
     _prepare(tmp_path, monkeypatch)
 
     at = AppTest.from_file(APP, default_timeout=120).run()
 
-    assert at.session_state["chat_provider_choice"] == "corp_async"
-    assert at.session_state["api_kind"] == "corp_async"
+    assert at.session_state["chat_provider_choice"] == "openai_compatible"
+    assert at.session_state["api_kind"] == "openai_compatible"
+
+
+def test_social_ai_settings_present_in_dev_panel(tmp_path, monkeypatch):
+    _prepare(tmp_path, monkeypatch)
+    at = AppTest.from_file(APP, default_timeout=120).run()
+
+    at.toggle[0].set_value(True).run()
+
+    labels = {field.label for field in at.text_input}
+    assert "Base URL (ИИ Соцблока)" in labels
+    assert "API key (ИИ Соцблока)" in labels
+    assert "Модель (ИИ Соцблока)" in labels
+    default_provider = next(
+        r for r in at.radio if r.label == "Провайдер по умолчанию"
+    )
+    assert default_provider.options == ["ИИ Соцблока", "ГигаЧат", "МЭШ.ИИ.Хаб"]
 
 
 def test_dev_edit_does_not_write_config_until_save(tmp_path, monkeypatch):

@@ -21,11 +21,17 @@ from adl_smart_search.ui.settings import LLM_UI_DEFAULTS
 logger = logging.getLogger(__name__)
 
 API_KIND_OPTIONS = ["gigachat", "corp_async", "openai_compatible"]
-CHAT_PROVIDER_OPTIONS = ("gigachat", "corp_async")
+# Порядок в UI: новый корпоративный провайдер, затем ГигаЧат и МЭШ.ИИ.Хаб.
+CHAT_PROVIDER_OPTIONS = ("openai_compatible", "gigachat", "corp_async")
+CHAT_PROVIDER_LABELS = {
+    "openai_compatible": "ИИ Соцблока",
+    "gigachat": "ГигаЧат",
+    "corp_async": "МЭШ.ИИ.Хаб",
+}
 CORP_API_KIND = "corp_async"
 # Резерв, если в config/llm.json не задан chat_provider: чтобы приложение
 # работало «из коробки». Рабочее значение по умолчанию — в llm.json.
-FALLBACK_CHAT_PROVIDER = "corp_async"
+FALLBACK_CHAT_PROVIDER = "openai_compatible"
 # Модели GigaChat API (PERS/B2B). Порядок — от лёгкой к самой мощной.
 GIGACHAT_MODEL_OPTIONS = [
     "GigaChat-2",

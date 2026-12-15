@@ -59,6 +59,7 @@ from adl_smart_search.ui.dialog import (
     store_last_usage,
 )
 from adl_smart_search.ui.llm_provider import (
+    CHAT_PROVIDER_LABELS,
     CHAT_PROVIDER_OPTIONS,
     selected_chat_provider,
 )
@@ -624,9 +625,7 @@ def render_context_with_translation(
     Перевод не влияет на поиск и индекс: это только отображение. Результат
     кэшируется в сессии по хэшу текста, поэтому rerender не вызывает LLM снова.
     """
-    original = highlight_matches_html(
-        text, keywords, phrases, focus_span=focus_span
-    )
+    original = highlight_matches_html(text, keywords, phrases, focus_span=focus_span)
     provider = getattr(ctx, "llm_aux_provider", None)
     setup_msg = str(getattr(ctx, "llm_setup_msg", "") or "").strip()
     system_prompt = str((prompts or {}).get("ui_translate") or "").strip()
@@ -1078,9 +1077,7 @@ def _history_with_query(history, query: str) -> list[str]:
 
 def _remember_query(prefix: str, query: str) -> None:
     key = f"{prefix}_query_history"
-    st.session_state[key] = _history_with_query(
-        st.session_state.get(key) or [], query
-    )
+    st.session_state[key] = _history_with_query(st.session_state.get(key) or [], query)
 
 
 def _expand_base_vocab() -> set[str]:
@@ -1203,7 +1200,11 @@ def render_search_tab(ctx: TabContext, spec: SearchTabSpec, docs, vectors) -> No
                 ),
             )
             st.session_state[saved_mode_key] = source_mode
-            picked = {s.name for s in enabled_sources} if source_mode == "__all__" else {source_mode}
+            picked = (
+                {s.name for s in enabled_sources}
+                if source_mode == "__all__"
+                else {source_mode}
+            )
             # Подсказка нужна только для нелатинского запроса: английский не переводится.
             if (
                 "ckm" in picked
@@ -1226,7 +1227,9 @@ def render_search_tab(ctx: TabContext, spec: SearchTabSpec, docs, vectors) -> No
                 "По кнопке ИИ предложит синонимы/переформулировки исходного запроса. "
                 "Отметьте нужные варианты — они добавятся к запросу."
             )
-            find_expand = st.form_submit_button("Предложить расширения", use_container_width=True)
+            find_expand = st.form_submit_button(
+                "Предложить расширения", use_container_width=True
+            )
 
             terms = list(st.session_state.get(f"{prefix}_expand_terms") or [])
             if (st.session_state.get(f"{prefix}_expand_query") or "") != (query or ""):
@@ -1280,7 +1283,9 @@ def render_search_tab(ctx: TabContext, spec: SearchTabSpec, docs, vectors) -> No
                         if not raw_terms:
                             st.session_state[f"{prefix}_expand_selected"] = []
                             st.session_state[f"{prefix}_expand_last_kind"] = "info"
-                            st.session_state[f"{prefix}_expand_last_msg"] = "ИИ не предложил терминов."
+                            st.session_state[f"{prefix}_expand_last_msg"] = (
+                                "ИИ не предложил терминов."
+                            )
                         elif not terms_new:
                             st.session_state[f"{prefix}_expand_selected"] = []
                             st.session_state[f"{prefix}_expand_last_kind"] = "info"
@@ -1290,7 +1295,9 @@ def render_search_tab(ctx: TabContext, spec: SearchTabSpec, docs, vectors) -> No
                         else:
                             st.session_state[f"{prefix}_expand_selected"] = []
                             st.session_state[f"{prefix}_expand_last_kind"] = "success"
-                            st.session_state[f"{prefix}_expand_last_msg"] = f"Предложено: {len(terms_new)}"
+                            st.session_state[f"{prefix}_expand_last_msg"] = (
+                                f"Предложено: {len(terms_new)}"
+                            )
                             st.session_state[f"{prefix}_expand_results"] = True
                         terms = terms_new
                     except LLMError as e:
@@ -1298,13 +1305,17 @@ def render_search_tab(ctx: TabContext, spec: SearchTabSpec, docs, vectors) -> No
                         st.session_state[f"{prefix}_expand_selected"] = []
                         st.session_state[f"{prefix}_expand_last_kind"] = "warning"
                         st.session_state[f"{prefix}_expand_last_msg"] = e.user_message
-                        logger.warning("query expansion failed (LLMError): %s", e.user_message)
+                        logger.warning(
+                            "query expansion failed (LLMError): %s", e.user_message
+                        )
                         terms = []
                     except Exception as e:
                         st.session_state[f"{prefix}_expand_terms"] = []
                         st.session_state[f"{prefix}_expand_selected"] = []
                         st.session_state[f"{prefix}_expand_last_kind"] = "warning"
-                        st.session_state[f"{prefix}_expand_last_msg"] = f"Ошибка расширения: {e}"
+                        st.session_state[f"{prefix}_expand_last_msg"] = (
+                            f"Ошибка расширения: {e}"
+                        )
                         logger.exception("query expansion failed: %s", e)
                         terms = []
 
@@ -1325,7 +1336,9 @@ def render_search_tab(ctx: TabContext, spec: SearchTabSpec, docs, vectors) -> No
 
             if terms:
                 stored_selected = [
-                    t for t in (st.session_state.get(f"{prefix}_expand_selected") or []) if t in terms
+                    t
+                    for t in (st.session_state.get(f"{prefix}_expand_selected") or [])
+                    if t in terms
                 ]
                 st.caption("Отметьте варианты, которые нужно добавить к запросу:")
                 selected_now: list[str] = []
@@ -1349,9 +1362,9 @@ def render_search_tab(ctx: TabContext, spec: SearchTabSpec, docs, vectors) -> No
     history_json = json.dumps(history, ensure_ascii=False).replace("</", "<\\/")
     if "_query_history_token" not in st.session_state:
         st.session_state["_query_history_token"] = uuid.uuid4().hex
-    st.session_state["_query_history_seq"] = int(
-        st.session_state.get("_query_history_seq") or 0
-    ) + 1
+    st.session_state["_query_history_seq"] = (
+        int(st.session_state.get("_query_history_seq") or 0) + 1
+    )
     history_seq = st.session_state["_query_history_seq"]
     st.iframe(
         _QUERY_HISTORY_JS.replace("__PREFIX__", prefix)
@@ -1362,11 +1375,15 @@ def render_search_tab(ctx: TabContext, spec: SearchTabSpec, docs, vectors) -> No
         height=1,
     )
 
-    short_token_hint(query, vocab=st.session_state.get(spec.vocab_key), dev_mode=ctx.dev_mode)
+    short_token_hint(
+        query, vocab=st.session_state.get(spec.vocab_key), dev_mode=ctx.dev_mode
+    )
 
     saved_filter_key = f"{spec.filter_key}_saved"
     saved_filter = [
-        x for x in (st.session_state.get(saved_filter_key) or []) if x in spec.filter_options
+        x
+        for x in (st.session_state.get(saved_filter_key) or [])
+        if x in spec.filter_options
     ]
     filter_selection = st.multiselect(
         spec.filter_label,
@@ -1420,7 +1437,9 @@ def render_search_tab(ctx: TabContext, spec: SearchTabSpec, docs, vectors) -> No
         else:
             st.session_state[f"{prefix}_empty_kind"] = ""
             expanded_query = None
-            selected_expand_terms = list(st.session_state.get(f"{prefix}_expand_selected") or [])
+            selected_expand_terms = list(
+                st.session_state.get(f"{prefix}_expand_selected") or []
+            )
             if selected_expand_terms:
                 expanded_query = apply_manual_expansions(query, selected_expand_terms)
             st.session_state[f"{prefix}_expanded_query"] = expanded_query or ""
@@ -1443,42 +1462,51 @@ def render_search_tab(ctx: TabContext, spec: SearchTabSpec, docs, vectors) -> No
                                 with st.spinner(
                                     "Перевод запроса на английский (для CKM)..."
                                 ):
-                                    query_en, translation_note = _translate_query_cached(
-                                        cache,
-                                        translation_source,
-                                        ctx.llm_aux_provider,
-                                        system=parts["translate"],
-                                        user_template=parts["translate_user"],
+                                    query_en, translation_note = (
+                                        _translate_query_cached(
+                                            cache,
+                                            translation_source,
+                                            ctx.llm_aux_provider,
+                                            system=parts["translate"],
+                                            user_template=parts["translate_user"],
+                                        )
                                     )
                         except Exception:
-                            logger.exception("query translation failed; using original query for CKM")
+                            logger.exception(
+                                "query translation failed; using original query for CKM"
+                            )
                             translation_note = "failed"
                 else:
                     translation_note = "not_needed"
 
             with st.spinner("Подготовка модели и поиск..."):
                 _run_pending_dim_check(ctx)
-                scores, similarities, bonus, penalty, match_debug = compute_scores_multilingual(
-                    query=query,
-                    docs=f_docs,
-                    vectors=f_vecs,
-                    embedder=ctx.embedder,
-                    query_en=query_en,
-                    keyword_bonus=ctx.keyword_bonus,
-                    misuse_penalty=ctx.misuse_penalty,
-                    weak_match_penalty=ctx.weak_match_penalty,
-                    enable_misuse_penalty=ctx.enable_misuse_penalty,
-                    enable_weak_match_penalty=ctx.enable_weak_match_penalty,
-                    token_vocab=st.session_state.get(spec.vocab_key),
-                    expanded_query=expanded_query,
-                    phrase_bonus=ctx.phrase_bonus,
+                scores, similarities, bonus, penalty, match_debug = (
+                    compute_scores_multilingual(
+                        query=query,
+                        docs=f_docs,
+                        vectors=f_vecs,
+                        embedder=ctx.embedder,
+                        query_en=query_en,
+                        keyword_bonus=ctx.keyword_bonus,
+                        misuse_penalty=ctx.misuse_penalty,
+                        weak_match_penalty=ctx.weak_match_penalty,
+                        enable_misuse_penalty=ctx.enable_misuse_penalty,
+                        enable_weak_match_penalty=ctx.enable_weak_match_penalty,
+                        token_vocab=st.session_state.get(spec.vocab_key),
+                        expanded_query=expanded_query,
+                        phrase_bonus=ctx.phrase_bonus,
+                    )
                 )
 
             adjusted_scores: dict[int, float] = {}
 
             def _rank_group(idxs: list[int]):
                 ordered, group_scores = reorder_picked_with_simi_preference(
-                    [int(i) for i in idxs], f_docs, scores, eps=float(ctx.cfg.simi_pref_eps)
+                    [int(i) for i in idxs],
+                    f_docs,
+                    scores,
+                    eps=float(ctx.cfg.simi_pref_eps),
                 )
                 for k, v in (group_scores or {}).items():
                     adjusted_scores[int(k)] = float(v)
@@ -1535,7 +1563,9 @@ def render_search_tab(ctx: TabContext, spec: SearchTabSpec, docs, vectors) -> No
                 )
                 used_q = (expanded_query or query or "").strip()
                 if used_q and used_q != (query or "").strip():
-                    with st.expander("Как расширился запрос (для поиска/бонуса)", expanded=False):
+                    with st.expander(
+                        "Как расширился запрос (для поиска/бонуса)", expanded=False
+                    ):
                         st.caption("Исходный запрос:")
                         st.code((query or "").strip(), language=None)
                         st.caption("Использовано для поиска (embedding + keyword):")
@@ -1546,7 +1576,10 @@ def render_search_tab(ctx: TabContext, spec: SearchTabSpec, docs, vectors) -> No
             candidate_local = list(sel_info.get("candidates") or top_local)
             top_indices = [back[i] for i in candidate_local]
             debug_back = {back[i]: v for i, v in match_debug.items()}
-            score_back = {back[i]: float(adjusted_scores.get(i, scores[i])) for i in candidate_local}
+            score_back = {
+                back[i]: float(adjusted_scores.get(i, scores[i]))
+                for i in candidate_local
+            }
             sim_back = {back[i]: float(similarities[i]) for i in candidate_local}
             bonus_back = {back[i]: float(bonus[i]) for i in candidate_local}
             penalty_back = {back[i]: float(penalty[i]) for i in candidate_local}
@@ -1633,7 +1666,11 @@ def render_search_tab(ctx: TabContext, spec: SearchTabSpec, docs, vectors) -> No
 
     with st.container():
         # Результаты поиска занимают всю ширину: чат живёт в сайдбаре.
-        if st.session_state.get(f"{prefix}_searched") and query.strip() and not all_indices:
+        if (
+            st.session_state.get(f"{prefix}_searched")
+            and query.strip()
+            and not all_indices
+        ):
             empty_kind = st.session_state.get(f"{prefix}_empty_kind") or ""
             if empty_kind == "filtered":
                 st.info(
@@ -1668,7 +1705,8 @@ def render_search_tab(ctx: TabContext, spec: SearchTabSpec, docs, vectors) -> No
         selected_idx: list[int] = []
         try:
             persisted_selected = {
-                int(i) for i in (st.session_state.get(f"{prefix}_selected_persisted") or [])
+                int(i)
+                for i in (st.session_state.get(f"{prefix}_selected_persisted") or [])
             }
         except (TypeError, ValueError):
             persisted_selected = set()
@@ -1687,7 +1725,9 @@ def render_search_tab(ctx: TabContext, spec: SearchTabSpec, docs, vectors) -> No
             weak_set = {
                 idx
                 for idx in top_indices
-                if is_low_confidence(sim_by_idx.get(idx), bonus_by_idx.get(idx), low_conf)
+                if is_low_confidence(
+                    sim_by_idx.get(idx), bonus_by_idx.get(idx), low_conf
+                )
             }
             if weak_set:
                 if ctx.dev_mode:
@@ -1700,14 +1740,19 @@ def render_search_tab(ctx: TabContext, spec: SearchTabSpec, docs, vectors) -> No
                         )
                     )
                 else:
-                    st.warning("Часть результатов слабо совпадает с запросом и может быть нерелевантной.")
+                    st.warning(
+                        "Часть результатов слабо совпадает с запросом и может быть нерелевантной."
+                    )
 
             # "Выбрать все" для текущей выдачи: один ключ на группу результатов.
             if spec.group_key is not None:
-                pick_keys = [_group_pick_key(prefix, docs, group) for group in visible_groups]
+                pick_keys = [
+                    _group_pick_key(prefix, docs, group) for group in visible_groups
+                ]
             else:
                 pick_keys = [
-                    spec.make_pick_key(docs[group[0]], group[0]) for group in visible_groups
+                    spec.make_pick_key(docs[group[0]], group[0])
+                    for group in visible_groups
                 ]
             st.session_state[f"{prefix}_pick_keys"] = pick_keys
 
@@ -1794,7 +1839,8 @@ def render_search_tab(ctx: TabContext, spec: SearchTabSpec, docs, vectors) -> No
                     # «Выбрать все» относится к видимым результатам: после догрузки
                     # снимаем его, уже отмеченные результаты остаются выбранными.
                     st.session_state[f"{prefix}_visible_count"] = min(
-                        int(st.session_state.get(f"{prefix}_visible_count") or 0) + _SHOW_MORE_STEP,
+                        int(st.session_state.get(f"{prefix}_visible_count") or 0)
+                        + _SHOW_MORE_STEP,
                         len(st.session_state.get(f"{prefix}_result_groups") or []),
                         _SHOW_MORE_LIMIT,
                     )
@@ -1819,13 +1865,18 @@ def render_search_tab(ctx: TabContext, spec: SearchTabSpec, docs, vectors) -> No
 
     with st.sidebar:
         with st.container(key=f"{prefix}_chat_panel"):
-            st.markdown('<div class="chat-panel-title">Чат с ИИ</div>', unsafe_allow_html=True)
+            st.markdown(
+                '<div class="chat-panel-title">Чат с ИИ</div>', unsafe_allow_html=True
+            )
 
             has_history = bool(get_chat_messages(prefix))
             current_kind = selected_chat_provider(ctx.cfg)
-            provider_labels = {"gigachat": "ГигаЧат", "corp_async": "МЭШ.ИИ.Хаб"}
+            provider_labels = CHAT_PROVIDER_LABELS
             if ctx.cfg.llm_mode != "ollama" and current_kind in provider_labels:
-                if st.session_state.get("chat_provider_choice") not in CHAT_PROVIDER_OPTIONS:
+                if (
+                    st.session_state.get("chat_provider_choice")
+                    not in CHAT_PROVIDER_OPTIONS
+                ):
                     # Виджет мог быть вычищен, когда радио не отрисовывалось:
                     # восстанавливаем последний выбор пользователя.
                     st.session_state["chat_provider_choice"] = (
@@ -1837,8 +1888,9 @@ def render_search_tab(ctx: TabContext, spec: SearchTabSpec, docs, vectors) -> No
                     horizontal=True,
                     format_func=lambda kind: provider_labels[kind],
                     help=(
-                        "МЭШ.ИИ.Хаб работает только при активном VPN-подключении "
-                        "через КриптоПро NGate. ГигаЧат доступен без VPN."
+                        "ИИ Соцблока доступен через OpenVPN. "
+                        "МЭШ.ИИ.Хаб — через КриптоПро NGate. "
+                        "ГигаЧат доступен без VPN."
                     ),
                     key="chat_provider_choice",
                     on_change=_on_chat_provider_change,
@@ -1846,10 +1898,14 @@ def render_search_tab(ctx: TabContext, spec: SearchTabSpec, docs, vectors) -> No
             elif ctx.cfg.llm_mode == "ollama":
                 st.caption("Активен локальный провайдер Ollama (dev-режим).")
             else:
-                st.caption("Активен OpenAI-совместимый провайдер (выбран в dev-настройках).")
+                st.caption(
+                    "Активен OpenAI-совместимый провайдер (выбран в dev-настройках)."
+                )
 
             if not top_indices and not has_history:
-                st.caption("Выполните поиск и выберите нужные результаты, чтобы начать чат с ИИ")
+                st.caption(
+                    "Выполните поиск и выберите нужные результаты, чтобы начать чат с ИИ"
+                )
             else:
                 with st.container(key=f"{prefix}_chat_history"):
                     render_chat_messages(prefix)
@@ -1870,8 +1926,12 @@ def render_search_tab(ctx: TabContext, spec: SearchTabSpec, docs, vectors) -> No
                                     query,
                                     [docs[i] for i in sel],
                                     embedder=ctx.embedder,
-                                    query_en=st.session_state.get(f"{prefix}_query_en", ""),
-                                    expanded_query=st.session_state.get(f"{prefix}_expanded_query", ""),
+                                    query_en=st.session_state.get(
+                                        f"{prefix}_query_en", ""
+                                    ),
+                                    expanded_query=st.session_state.get(
+                                        f"{prefix}_expanded_query", ""
+                                    ),
                                 )
                                 ctx_title = "Контекст для ИИ (новый запрос)"
                                 ctx_note = "Будет отправлен со следующим сообщением."
@@ -1880,9 +1940,13 @@ def render_search_tab(ctx: TabContext, spec: SearchTabSpec, docs, vectors) -> No
                                 ctx_title = "Контекст для ИИ"
                                 ctx_note = "Появится после выбора результатов поиска."
                         else:
-                            ctx_preview = st.session_state.get(f"{prefix}_rag_context") or ""
+                            ctx_preview = (
+                                st.session_state.get(f"{prefix}_rag_context") or ""
+                            )
                             ctx_title = "Контекст для ИИ (из истории диалога)"
-                            pinned_query = st.session_state.get(f"{prefix}_rag_query") or ""
+                            pinned_query = (
+                                st.session_state.get(f"{prefix}_rag_query") or ""
+                            )
                             ctx_note = (
                                 f"Запрос, для которого собран контекст: {pinned_query}"
                                 if pinned_query
@@ -1903,9 +1967,7 @@ def render_search_tab(ctx: TabContext, spec: SearchTabSpec, docs, vectors) -> No
 
                 with st.container(key=f"{prefix}_chat_composer"):
                     if starting_new and sel and spec.context_tokens_key:
-                        budget = int(
-                            st.session_state.get(spec.context_tokens_key) or 0
-                        )
+                        budget = int(st.session_state.get(spec.context_tokens_key) or 0)
                         if budget > 0:
                             st.caption(
                                 "Контекст для ИИ ограничен ~"
@@ -1920,14 +1982,17 @@ def render_search_tab(ctx: TabContext, spec: SearchTabSpec, docs, vectors) -> No
                     if dialog_stale:
                         st.warning(spec.stale_warning)
 
-                    placeholder = "Спросить у ИИ…" if starting_new else "Уточняющий вопрос…"
+                    placeholder = (
+                        "Спросить у ИИ…" if starting_new else "Уточняющий вопрос…"
+                    )
                     chat_key = f"{prefix}_ai_input"
                     if starting_new:
                         # Первое сообщение предзаполняем редактируемым промптом.
-                        prefill_sig = (
-                            f"{query}\x00{spec.default_question_key}\x00{int(dialog_stale)}"
-                        )
-                        if st.session_state.get(f"{prefix}_ai_prefill_sig") != prefill_sig:
+                        prefill_sig = f"{query}\x00{spec.default_question_key}\x00{int(dialog_stale)}"
+                        if (
+                            st.session_state.get(f"{prefix}_ai_prefill_sig")
+                            != prefill_sig
+                        ):
                             st.session_state[chat_key] = format_default_question(
                                 parts, spec.default_question_key, query
                             )
@@ -1962,7 +2027,10 @@ def render_search_tab(ctx: TabContext, spec: SearchTabSpec, docs, vectors) -> No
                             st.warning(spec.select_first_warning)
                     elif ctx.llm_setup_msg or ctx.llm_provider is None:
                         with thinking_placeholder.container():
-                            st.warning(ctx.llm_setup_msg or "LLM не настроен: проверьте настройки LLM.")
+                            st.warning(
+                                ctx.llm_setup_msg
+                                or "LLM не настроен: проверьте настройки LLM."
+                            )
                     elif not starting_new:
                         if not question:
                             with thinking_placeholder.container():
@@ -1988,11 +2056,15 @@ def render_search_tab(ctx: TabContext, spec: SearchTabSpec, docs, vectors) -> No
                             selected_docs,
                             embedder=ctx.embedder,
                             query_en=st.session_state.get(f"{prefix}_query_en", ""),
-                            expanded_query=st.session_state.get(f"{prefix}_expanded_query", ""),
+                            expanded_query=st.session_state.get(
+                                f"{prefix}_expanded_query", ""
+                            ),
                         )
                         st.session_state[f"{prefix}_rag_context"] = ctx_text
                         st.session_state[f"{prefix}_rag_query"] = query
-                        st.session_state[f"{prefix}_rag_selection_key"] = make_rag_selection_key(sel)
+                        st.session_state[f"{prefix}_rag_selection_key"] = (
+                            make_rag_selection_key(sel)
+                        )
                         # Сразу показываем вопрос, чтобы он не исчезал на время ответа.
                         append_chat_message(prefix, "user", q)
                         render_pending_chat_message(
@@ -2010,7 +2082,9 @@ def render_search_tab(ctx: TabContext, spec: SearchTabSpec, docs, vectors) -> No
                                         parts,
                                         query=query,
                                     )
-                                    dialog = make_llm_dialog(system_prompt=sys_p, user_prompt=prompt)
+                                    dialog = make_llm_dialog(
+                                        system_prompt=sys_p, user_prompt=prompt
+                                    )
                                     ans = chat_with_continuation(
                                         ctx.llm_provider,
                                         dialog,
@@ -2035,5 +2109,7 @@ def render_search_tab(ctx: TabContext, spec: SearchTabSpec, docs, vectors) -> No
                     with thinking_placeholder.container():
                         st.error(st.session_state["last_error"])
                         if ctx.dev_mode and st.session_state.get("last_error_details"):
-                            with st.expander("Подробнее (для диагностики)", expanded=False):
+                            with st.expander(
+                                "Подробнее (для диагностики)", expanded=False
+                            ):
                                 st.text(st.session_state["last_error_details"][:4000])
