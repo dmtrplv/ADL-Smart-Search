@@ -1,0 +1,211 @@
+{
+  "schema": 1,
+  "name": "ADL Smart Search golden set",
+  "notes": "Контрольные запросы к текущим индексам. expected — что должно быть в первой десятке; для архетипов ID — имя файла без .adl, для полей — file#at_code. expect_empty — запрос должен вернуть 0 результатов.",
+  "queries": [
+    {
+      "id": "arch_bp_ru",
+      "kind": "archetype",
+      "query": "артериальное давление",
+      "expected": ["openEHR-EHR-OBSERVATION.blood_pressure.v1"],
+      "tags": ["exact", "ru"]
+    },
+    {
+      "id": "arch_body_temp_ru",
+      "kind": "archetype",
+      "query": "температура тела",
+      "expected": ["openEHR-EHR-OBSERVATION.body_temperature.v2"],
+      "tags": ["exact", "ru"]
+    },
+    {
+      "id": "arch_body_weight_ru",
+      "kind": "archetype",
+      "query": "масса тела",
+      "expected": ["openEHR-EHR-OBSERVATION.body_weight.v2"],
+      "tags": ["exact", "ru"]
+    },
+    {
+      "id": "arch_height_ru",
+      "kind": "archetype",
+      "query": "рост",
+      "expected": ["openEHR-EHR-OBSERVATION.height.v2"],
+      "tags": ["short", "ru"]
+    },
+    {
+      "id": "arch_pulse_ru",
+      "kind": "archetype",
+      "query": "пульс",
+      "expected": ["openEHR-EHR-OBSERVATION.pulse.v1"],
+      "tags": ["short", "ru"]
+    },
+    {
+      "id": "arch_oxygen_saturation_ru",
+      "kind": "archetype",
+      "query": "насыщение кислородом",
+      "expected": ["openEHR-EHR-OBSERVATION.pulse_oximetry.v1"],
+      "tags": ["paraphrase", "ru"]
+    },
+    {
+      "id": "arch_ivl_abbr",
+      "kind": "archetype",
+      "query": "ИВЛ",
+      "expected": [
+        "openEHR-EHR-CLUSTER.ventilator_settings.v0",
+        "openEHR-EHR-CLUSTER.ventilator_settings-simi.v0",
+        "openEHR-EHR-OBSERVATION.ventilator_record.v0",
+        "openEHR-EHR-OBSERVATION.ventilator_record-simi.v0",
+        "openEHR-EHR-OBSERVATION.general_information_ventilator_simi.v1"
+      ],
+      "tags": ["abbreviation", "ru"]
+    },
+    {
+      "id": "arch_chss_abbr",
+      "kind": "archetype",
+      "query": "ЧСС",
+      "expected": ["openEHR-EHR-OBSERVATION.pulse.v1"],
+      "tags": ["abbreviation", "ru"]
+    },
+    {
+      "id": "ckm_address_ru_to_en",
+      "kind": "archetype",
+      "query": "адрес",
+      "query_en": "address",
+      "sources": ["ckm"],
+      "expected": [
+        "openEHR-EHR-CLUSTER.address.v1",
+        "openEHR-DEMOGRAPHIC-ADDRESS.address.v0"
+      ],
+      "tags": ["ckm", "cross_language"]
+    },
+    {
+      "id": "ckm_bp_en",
+      "kind": "archetype",
+      "query": "blood pressure",
+      "sources": ["ckm"],
+      "expected": ["openEHR-EHR-OBSERVATION.blood_pressure.v2"],
+      "tags": ["ckm", "en"]
+    },
+    {
+      "id": "ckm_adverse_reaction_en",
+      "kind": "archetype",
+      "query": "adverse reaction risk",
+      "sources": ["ckm"],
+      "expected": ["openEHR-EHR-EVALUATION.adverse_reaction_risk.v2"],
+      "tags": ["ckm", "en"]
+    },
+    {
+      "id": "field_systolic_ru",
+      "kind": "field",
+      "query": "систолическое артериальное давление",
+      "expected": ["openEHR-EHR-OBSERVATION.blood_pressure.v1#at0004"],
+      "tags": ["exact", "ru"]
+    },
+    {
+      "id": "field_diastolic_ru",
+      "kind": "field",
+      "query": "диастолическое артериальное давление",
+      "expected": ["openEHR-EHR-OBSERVATION.blood_pressure.v1#at0005"],
+      "tags": ["exact", "ru"]
+    },
+    {
+      "id": "field_map_ru",
+      "kind": "field",
+      "query": "среднее артериальное давление",
+      "expected": ["openEHR-EHR-OBSERVATION.blood_pressure.v1#at1006"],
+      "tags": ["exact", "ru"]
+    },
+    {
+      "id": "field_pulse_pressure_ru",
+      "kind": "field",
+      "query": "пульсовое давление",
+      "expected": ["openEHR-EHR-OBSERVATION.blood_pressure.v1#at1007"],
+      "tags": ["exact", "ru"]
+    },
+    {
+      "id": "field_body_temp_ru",
+      "kind": "field",
+      "query": "температура тела",
+      "expected": ["openEHR-EHR-OBSERVATION.body_temperature.v2#at0004"],
+      "tags": ["exact", "ru"]
+    },
+    {
+      "id": "field_body_weight_ru",
+      "kind": "field",
+      "query": "вес тела",
+      "expected": ["openEHR-EHR-OBSERVATION.body_weight.v2#at0004"],
+      "tags": ["exact", "ru"]
+    },
+    {
+      "id": "field_height_ru",
+      "kind": "field",
+      "query": "рост/длина тела",
+      "expected": ["openEHR-EHR-OBSERVATION.height.v2#at0004"],
+      "tags": ["exact", "ru"]
+    },
+    {
+      "id": "field_pulse_rate_ru",
+      "kind": "field",
+      "query": "частота пульса",
+      "expected": ["openEHR-EHR-OBSERVATION.pulse.v1#at0004"],
+      "tags": ["exact", "ru"]
+    },
+    {
+      "id": "field_oxygen_saturation_ru",
+      "kind": "field",
+      "query": "насыщение кислородом",
+      "expected": ["openEHR-EHR-OBSERVATION.pulse_oximetry.v1#at0006"],
+      "tags": ["paraphrase", "ru"]
+    },
+    {
+      "id": "field_spo2_abbr",
+      "kind": "field",
+      "query": "SpO2",
+      "expected": ["openEHR-EHR-OBSERVATION.pulse_oximetry.v1#at0006"],
+      "tags": ["abbreviation", "en"]
+    },
+    {
+      "id": "field_address_line_ckm",
+      "kind": "field",
+      "query": "address line",
+      "sources": ["ckm"],
+      "expected": ["openEHR-EHR-CLUSTER.address.v1#at0001"],
+      "tags": ["ckm", "en"]
+    },
+    {
+      "id": "field_postal_code_ckm",
+      "kind": "field",
+      "query": "postal code",
+      "sources": ["ckm"],
+      "expected": ["openEHR-EHR-CLUSTER.address.v1#at0005"],
+      "tags": ["ckm", "en"]
+    },
+    {
+      "id": "garbage_quantum_engine",
+      "kind": "archetype",
+      "query": "квантовый синхрофазный двигатель",
+      "expect_empty": true,
+      "tags": ["garbage", "ru"]
+    },
+    {
+      "id": "garbage_borscht",
+      "kind": "archetype",
+      "query": "рецепт борща с капустой",
+      "expect_empty": true,
+      "tags": ["garbage", "ru"]
+    },
+    {
+      "id": "garbage_bitcoin",
+      "kind": "archetype",
+      "query": "курс биткоина на завтра",
+      "expect_empty": true,
+      "tags": ["garbage", "ru"]
+    },
+    {
+      "id": "garbage_random",
+      "kind": "field",
+      "query": "asdf qwerty zxcv",
+      "expect_empty": true,
+      "tags": ["garbage", "en"]
+    }
+  ]
+}

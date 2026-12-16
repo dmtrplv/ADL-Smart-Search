@@ -1,0 +1,1183 @@
+{
+  "schema": 1,
+  "dataset": "eval/golden_queries.json",
+  "app_version": "1.1.0",
+  "model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+  "index_dir": "data",
+  "config_dir": "config",
+  "corpus": {
+    "archetypes": 1768,
+    "fields": 22008
+  },
+  "summary": {
+    "total": 27,
+    "hit_at_10": 0.9130434782608695,
+    "recall_at_10": 0.8869565217391304,
+    "mrr": 0.8115942028985508,
+    "expected_passed": 21,
+    "expected_total": 23,
+    "garbage_passed": 0,
+    "garbage_total": 4,
+    "latency_ms_median": 1241.635899990797,
+    "latency_ms_p95": 6239.662499865517,
+    "by_kind": {
+      "archetype": {
+        "total": 14,
+        "hit_at_10": 1.0,
+        "recall_at_10": 0.9454545454545454,
+        "mrr": 0.9090909090909091,
+        "expected_passed": 11,
+        "expected_total": 11,
+        "garbage_passed": 0,
+        "garbage_total": 3
+      },
+      "field": {
+        "total": 13,
+        "hit_at_10": 0.8333333333333334,
+        "recall_at_10": 0.8333333333333334,
+        "mrr": 0.7222222222222222,
+        "expected_passed": 10,
+        "expected_total": 12,
+        "garbage_passed": 0,
+        "garbage_total": 1
+      }
+    },
+    "by_tag": {
+      "abbreviation": {
+        "total": 3,
+        "hit_at_10": 1.0,
+        "recall_at_10": 0.7999999999999999,
+        "mrr": 0.8333333333333334,
+        "expected_passed": 3,
+        "expected_total": 3,
+        "garbage_passed": 0,
+        "garbage_total": 0
+      },
+      "ckm": {
+        "total": 5,
+        "hit_at_10": 1.0,
+        "recall_at_10": 1.0,
+        "mrr": 1.0,
+        "expected_passed": 5,
+        "expected_total": 5,
+        "garbage_passed": 0,
+        "garbage_total": 0
+      },
+      "cross_language": {
+        "total": 1,
+        "hit_at_10": 1.0,
+        "recall_at_10": 1.0,
+        "mrr": 1.0,
+        "expected_passed": 1,
+        "expected_total": 1,
+        "garbage_passed": 0,
+        "garbage_total": 0
+      },
+      "en": {
+        "total": 6,
+        "hit_at_10": 1.0,
+        "recall_at_10": 1.0,
+        "mrr": 1.0,
+        "expected_passed": 5,
+        "expected_total": 5,
+        "garbage_passed": 0,
+        "garbage_total": 1
+      },
+      "exact": {
+        "total": 11,
+        "hit_at_10": 0.8181818181818182,
+        "recall_at_10": 0.8181818181818182,
+        "mrr": 0.696969696969697,
+        "expected_passed": 9,
+        "expected_total": 11,
+        "garbage_passed": 0,
+        "garbage_total": 0
+      },
+      "garbage": {
+        "total": 4,
+        "hit_at_10": null,
+        "recall_at_10": null,
+        "mrr": null,
+        "expected_passed": 0,
+        "expected_total": 0,
+        "garbage_passed": 0,
+        "garbage_total": 4
+      },
+      "paraphrase": {
+        "total": 2,
+        "hit_at_10": 1.0,
+        "recall_at_10": 1.0,
+        "mrr": 1.0,
+        "expected_passed": 2,
+        "expected_total": 2,
+        "garbage_passed": 0,
+        "garbage_total": 0
+      },
+      "ru": {
+        "total": 20,
+        "hit_at_10": 0.8823529411764706,
+        "recall_at_10": 0.8470588235294118,
+        "mrr": 0.7450980392156863,
+        "expected_passed": 15,
+        "expected_total": 17,
+        "garbage_passed": 0,
+        "garbage_total": 3
+      },
+      "short": {
+        "total": 2,
+        "hit_at_10": 1.0,
+        "recall_at_10": 1.0,
+        "mrr": 0.75,
+        "expected_passed": 2,
+        "expected_total": 2,
+        "garbage_passed": 0,
+        "garbage_total": 0
+      }
+    }
+  },
+  "queries": [
+    {
+      "id": "arch_bp_ru",
+      "kind": "archetype",
+      "query": "артериальное давление",
+      "query_en": null,
+      "sources": null,
+      "tags": [
+        "exact",
+        "ru"
+      ],
+      "metrics": {
+        "expect_empty": false,
+        "passed": true,
+        "false_positives": null,
+        "recall_at_10": 1.0,
+        "hit_at_10": true,
+        "mrr": 1.0,
+        "first_rank": 1,
+        "found": [
+          "openehr-ehr-observation.blood_pressure.v1"
+        ],
+        "top": [
+          "openEHR-EHR-OBSERVATION.blood_pressure.v1",
+          "openEHR-EHR-OBSERVATION.intravascular_pressure.v0",
+          "openEHR-EHR-OBSERVATION.intraabdominal_pressure_simi.v1",
+          "openEHR-EHR-OBSERVATION.blood_pressure.v2",
+          "openEHR-EHR-OBSERVATION.jugular_venous_pressure.v0"
+        ]
+      },
+      "result_ids": [
+        "openEHR-EHR-OBSERVATION.blood_pressure.v1",
+        "openEHR-EHR-OBSERVATION.intravascular_pressure.v0",
+        "openEHR-EHR-OBSERVATION.intraabdominal_pressure_simi.v1",
+        "openEHR-EHR-OBSERVATION.blood_pressure.v2",
+        "openEHR-EHR-OBSERVATION.jugular_venous_pressure.v0"
+      ],
+      "latency_ms": 1086.9432999752462
+    },
+    {
+      "id": "arch_body_temp_ru",
+      "kind": "archetype",
+      "query": "температура тела",
+      "query_en": null,
+      "sources": null,
+      "tags": [
+        "exact",
+        "ru"
+      ],
+      "metrics": {
+        "expect_empty": false,
+        "passed": true,
+        "false_positives": null,
+        "recall_at_10": 1.0,
+        "hit_at_10": true,
+        "mrr": 1.0,
+        "first_rank": 1,
+        "found": [
+          "openehr-ehr-observation.body_temperature.v2"
+        ],
+        "top": [
+          "openEHR-EHR-OBSERVATION.body_temperature.v2",
+          "openEHR-EHR-OBSERVATION.temperature-simi.v0",
+          "openEHR-EHR-OBSERVATION.temperature.v0",
+          "openEHR-EHR-OBSERVATION.hscore.v0"
+        ]
+      },
+      "result_ids": [
+        "openEHR-EHR-OBSERVATION.body_temperature.v2",
+        "openEHR-EHR-OBSERVATION.temperature-simi.v0",
+        "openEHR-EHR-OBSERVATION.temperature.v0",
+        "openEHR-EHR-OBSERVATION.hscore.v0"
+      ],
+      "latency_ms": 1105.354700004682
+    },
+    {
+      "id": "arch_body_weight_ru",
+      "kind": "archetype",
+      "query": "масса тела",
+      "query_en": null,
+      "sources": null,
+      "tags": [
+        "exact",
+        "ru"
+      ],
+      "metrics": {
+        "expect_empty": false,
+        "passed": true,
+        "false_positives": null,
+        "recall_at_10": 1.0,
+        "hit_at_10": true,
+        "mrr": 1.0,
+        "first_rank": 1,
+        "found": [
+          "openehr-ehr-observation.body_weight.v2"
+        ],
+        "top": [
+          "openEHR-EHR-OBSERVATION.body_weight.v2",
+          "openEHR-EHR-OBSERVATION.body_composition-simi.v0",
+          "openEHR-EHR-OBSERVATION.body_composition.v0",
+          "openEHR-EHR-OBSERVATION.ideal_body_weight_simi.v0",
+          "openEHR-EHR-OBSERVATION.height.v2"
+        ]
+      },
+      "result_ids": [
+        "openEHR-EHR-OBSERVATION.body_weight.v2",
+        "openEHR-EHR-OBSERVATION.body_composition-simi.v0",
+        "openEHR-EHR-OBSERVATION.body_composition.v0",
+        "openEHR-EHR-OBSERVATION.ideal_body_weight_simi.v0",
+        "openEHR-EHR-OBSERVATION.height.v2"
+      ],
+      "latency_ms": 1063.8342001475394
+    },
+    {
+      "id": "arch_height_ru",
+      "kind": "archetype",
+      "query": "рост",
+      "query_en": null,
+      "sources": null,
+      "tags": [
+        "short",
+        "ru"
+      ],
+      "metrics": {
+        "expect_empty": false,
+        "passed": true,
+        "false_positives": null,
+        "recall_at_10": 1.0,
+        "hit_at_10": true,
+        "mrr": 0.5,
+        "first_rank": 2,
+        "found": [
+          "openehr-ehr-observation.height.v2"
+        ],
+        "top": [
+          "openEHR-EHR-OBSERVATION.child_growth.v0",
+          "openEHR-EHR-OBSERVATION.height.v2",
+          "openEHR-EHR-OBSERVATION.hirsutism_scales-simi.v1",
+          "openEHR-EHR-OBSERVATION.height.v1",
+          "openEHR-EHR-OBSERVATION.hirsutism_scales.v1"
+        ]
+      },
+      "result_ids": [
+        "openEHR-EHR-OBSERVATION.child_growth.v0",
+        "openEHR-EHR-OBSERVATION.height.v2",
+        "openEHR-EHR-OBSERVATION.hirsutism_scales-simi.v1",
+        "openEHR-EHR-OBSERVATION.height.v1",
+        "openEHR-EHR-OBSERVATION.hirsutism_scales.v1",
+        "openEHR-EHR-CLUSTER.physical_development_simi.v1",
+        "openEHR-EHR-OBSERVATION.growth_velocity.v0",
+        "openEHR-EHR-OBSERVATION.fetal_growth.v0",
+        "openEHR-EHR-OBSERVATION.child_growth_indicator.v0"
+      ],
+      "latency_ms": 490.03940005786717
+    },
+    {
+      "id": "arch_pulse_ru",
+      "kind": "archetype",
+      "query": "пульс",
+      "query_en": null,
+      "sources": null,
+      "tags": [
+        "short",
+        "ru"
+      ],
+      "metrics": {
+        "expect_empty": false,
+        "passed": true,
+        "false_positives": null,
+        "recall_at_10": 1.0,
+        "hit_at_10": true,
+        "mrr": 1.0,
+        "first_rank": 1,
+        "found": [
+          "openehr-ehr-observation.pulse.v1"
+        ],
+        "top": [
+          "openEHR-EHR-OBSERVATION.pulse.v1",
+          "openEHR-EHR-OBSERVATION.pulse_oximetry.v1",
+          "openEHR-EHR-CLUSTER.cardiac_conduction_simi.v0",
+          "openEHR-EHR-OBSERVATION.pulse.v2",
+          "openEHR-EHR-OBSERVATION.heart_score.v0"
+        ]
+      },
+      "result_ids": [
+        "openEHR-EHR-OBSERVATION.pulse.v1",
+        "openEHR-EHR-OBSERVATION.pulse_oximetry.v1",
+        "openEHR-EHR-CLUSTER.cardiac_conduction_simi.v0",
+        "openEHR-EHR-OBSERVATION.pulse.v2",
+        "openEHR-EHR-OBSERVATION.heart_score.v0"
+      ],
+      "latency_ms": 490.1014999486506
+    },
+    {
+      "id": "arch_oxygen_saturation_ru",
+      "kind": "archetype",
+      "query": "насыщение кислородом",
+      "query_en": null,
+      "sources": null,
+      "tags": [
+        "paraphrase",
+        "ru"
+      ],
+      "metrics": {
+        "expect_empty": false,
+        "passed": true,
+        "false_positives": null,
+        "recall_at_10": 1.0,
+        "hit_at_10": true,
+        "mrr": 1.0,
+        "first_rank": 1,
+        "found": [
+          "openehr-ehr-observation.pulse_oximetry.v1"
+        ],
+        "top": [
+          "openEHR-EHR-OBSERVATION.pulse_oximetry.v1",
+          "openEHR-EHR-CLUSTER.inspired_oxygen-simi.v1",
+          "openEHR-EHR-CLUSTER.inspired_oxygen.v1",
+          "openEHR-EHR-INSTRUCTION.supplemental_oxygen_order.v0",
+          "openEHR-EHR-OBSERVATION.pf_ratio.v1"
+        ]
+      },
+      "result_ids": [
+        "openEHR-EHR-OBSERVATION.pulse_oximetry.v1",
+        "openEHR-EHR-CLUSTER.inspired_oxygen-simi.v1",
+        "openEHR-EHR-CLUSTER.inspired_oxygen.v1",
+        "openEHR-EHR-INSTRUCTION.supplemental_oxygen_order.v0",
+        "openEHR-EHR-OBSERVATION.pf_ratio.v1"
+      ],
+      "latency_ms": 1054.772000061348
+    },
+    {
+      "id": "arch_ivl_abbr",
+      "kind": "archetype",
+      "query": "ИВЛ",
+      "query_en": null,
+      "sources": null,
+      "tags": [
+        "abbreviation",
+        "ru"
+      ],
+      "metrics": {
+        "expect_empty": false,
+        "passed": true,
+        "false_positives": null,
+        "recall_at_10": 0.4,
+        "hit_at_10": true,
+        "mrr": 1.0,
+        "first_rank": 1,
+        "found": [
+          "openehr-ehr-observation.ventilator_record-simi.v0",
+          "openehr-ehr-observation.general_information_ventilator_simi.v1"
+        ],
+        "top": [
+          "openEHR-EHR-OBSERVATION.general_information_ventilator_simi.v1",
+          "openEHR-EHR-CLUSTER.neonatal_epicrisis_details_simi.v1",
+          "openEHR-EHR-OBSERVATION.ventilator_record-simi.v0",
+          "openEHR-EHR-CLUSTER.exam-placenta.v0",
+          "openEHR-EHR-CLUSTER.exam-prostate.v0"
+        ]
+      },
+      "result_ids": [
+        "openEHR-EHR-OBSERVATION.general_information_ventilator_simi.v1",
+        "openEHR-EHR-CLUSTER.neonatal_epicrisis_details_simi.v1",
+        "openEHR-EHR-OBSERVATION.ventilator_record-simi.v0",
+        "openEHR-EHR-CLUSTER.exam-placenta.v0",
+        "openEHR-EHR-CLUSTER.exam-prostate.v0",
+        "openEHR-EHR-CLUSTER.imaging_exam-lymph_node_group.v0",
+        "openEHR-EHR-OBSERVATION.aldrete_score.v0"
+      ],
+      "latency_ms": 497.15259997174144
+    },
+    {
+      "id": "arch_chss_abbr",
+      "kind": "archetype",
+      "query": "ЧСС",
+      "query_en": null,
+      "sources": null,
+      "tags": [
+        "abbreviation",
+        "ru"
+      ],
+      "metrics": {
+        "expect_empty": false,
+        "passed": true,
+        "false_positives": null,
+        "recall_at_10": 1.0,
+        "hit_at_10": true,
+        "mrr": 0.5,
+        "first_rank": 2,
+        "found": [
+          "openehr-ehr-observation.pulse.v1"
+        ],
+        "top": [
+          "openEHR-EHR-OBSERVATION.holter_monitor-simi.v0",
+          "openEHR-EHR-OBSERVATION.pulse.v1",
+          "openEHR-EHR-OBSERVATION.abpm_simi.v1",
+          "openEHR-EHR-OBSERVATION.apgar-simi.v1",
+          "openEHR-EHR-OBSERVATION.stress_ecg_simi.v1"
+        ]
+      },
+      "result_ids": [
+        "openEHR-EHR-OBSERVATION.holter_monitor-simi.v0",
+        "openEHR-EHR-OBSERVATION.pulse.v1",
+        "openEHR-EHR-OBSERVATION.abpm_simi.v1",
+        "openEHR-EHR-OBSERVATION.apgar-simi.v1",
+        "openEHR-EHR-OBSERVATION.stress_ecg_simi.v1",
+        "openEHR-EHR-CLUSTER.exam-placenta.v0",
+        "openEHR-EHR-CLUSTER.exam-prostate.v0",
+        "openEHR-EHR-CLUSTER.imaging_exam-lymph_node_group.v0",
+        "openEHR-EHR-OBSERVATION.berg_balance_scale.v1",
+        "openEHR-EHR-OBSERVATION.laboratory_test_result.v1"
+      ],
+      "latency_ms": 492.88549995981157
+    },
+    {
+      "id": "ckm_address_ru_to_en",
+      "kind": "archetype",
+      "query": "адрес",
+      "query_en": "address",
+      "sources": [
+        "ckm"
+      ],
+      "tags": [
+        "ckm",
+        "cross_language"
+      ],
+      "metrics": {
+        "expect_empty": false,
+        "passed": true,
+        "false_positives": null,
+        "recall_at_10": 1.0,
+        "hit_at_10": true,
+        "mrr": 1.0,
+        "first_rank": 1,
+        "found": [
+          "openehr-ehr-cluster.address.v1",
+          "openehr-demographic-address.address.v0"
+        ],
+        "top": [
+          "openEHR-DEMOGRAPHIC-ADDRESS.address.v0",
+          "openEHR-EHR-CLUSTER.address.v1",
+          "openEHR-DEMOGRAPHIC-ADDRESS.electronic_communication.v0"
+        ]
+      },
+      "result_ids": [
+        "openEHR-DEMOGRAPHIC-ADDRESS.address.v0",
+        "openEHR-EHR-CLUSTER.address.v1",
+        "openEHR-DEMOGRAPHIC-ADDRESS.electronic_communication.v0"
+      ],
+      "latency_ms": 295.40099995210767
+    },
+    {
+      "id": "ckm_bp_en",
+      "kind": "archetype",
+      "query": "blood pressure",
+      "query_en": null,
+      "sources": [
+        "ckm"
+      ],
+      "tags": [
+        "ckm",
+        "en"
+      ],
+      "metrics": {
+        "expect_empty": false,
+        "passed": true,
+        "false_positives": null,
+        "recall_at_10": 1.0,
+        "hit_at_10": true,
+        "mrr": 1.0,
+        "first_rank": 1,
+        "found": [
+          "openehr-ehr-observation.blood_pressure.v2"
+        ],
+        "top": [
+          "openEHR-EHR-OBSERVATION.blood_pressure.v2",
+          "openEHR-EHR-OBSERVATION.intravascular_pressure.v0",
+          "openEHR-EHR-OBSERVATION.news2.v1"
+        ]
+      },
+      "result_ids": [
+        "openEHR-EHR-OBSERVATION.blood_pressure.v2",
+        "openEHR-EHR-OBSERVATION.intravascular_pressure.v0",
+        "openEHR-EHR-OBSERVATION.news2.v1"
+      ],
+      "latency_ms": 612.3781998176128
+    },
+    {
+      "id": "ckm_adverse_reaction_en",
+      "kind": "archetype",
+      "query": "adverse reaction risk",
+      "query_en": null,
+      "sources": [
+        "ckm"
+      ],
+      "tags": [
+        "ckm",
+        "en"
+      ],
+      "metrics": {
+        "expect_empty": false,
+        "passed": true,
+        "false_positives": null,
+        "recall_at_10": 1.0,
+        "hit_at_10": true,
+        "mrr": 1.0,
+        "first_rank": 1,
+        "found": [
+          "openehr-ehr-evaluation.adverse_reaction_risk.v2"
+        ],
+        "top": [
+          "openEHR-EHR-EVALUATION.adverse_reaction_risk.v2",
+          "openEHR-EHR-CLUSTER.adverse_reaction_event.v1",
+          "openEHR-EHR-COMPOSITION.adverse_reaction_list.v1"
+        ]
+      },
+      "result_ids": [
+        "openEHR-EHR-EVALUATION.adverse_reaction_risk.v2",
+        "openEHR-EHR-CLUSTER.adverse_reaction_event.v1",
+        "openEHR-EHR-COMPOSITION.adverse_reaction_list.v1"
+      ],
+      "latency_ms": 735.7057000044733
+    },
+    {
+      "id": "field_systolic_ru",
+      "kind": "field",
+      "query": "систолическое артериальное давление",
+      "query_en": null,
+      "sources": null,
+      "tags": [
+        "exact",
+        "ru"
+      ],
+      "metrics": {
+        "expect_empty": false,
+        "passed": false,
+        "false_positives": null,
+        "recall_at_10": 0.0,
+        "hit_at_10": false,
+        "mrr": 0.0,
+        "first_rank": null,
+        "found": [],
+        "top": [
+          "openEHR-EHR-OBSERVATION.hannallah_pain_scale.v0#at0004",
+          "openEHR-EHR-OBSERVATION.has_bled-simi.v0#at0004",
+          "openEHR-EHR-OBSERVATION.has_bled.v0#at0004",
+          "openEHR-EHR-OBSERVATION.blood_pressure.v1#at1054",
+          "openEHR-EHR-OBSERVATION.score2_scale_simi.v1#at0004"
+        ]
+      },
+      "result_ids": [
+        "openEHR-EHR-OBSERVATION.hannallah_pain_scale.v0#at0004",
+        "openEHR-EHR-OBSERVATION.has_bled-simi.v0#at0004",
+        "openEHR-EHR-OBSERVATION.has_bled.v0#at0004",
+        "openEHR-EHR-OBSERVATION.blood_pressure.v1#at1054",
+        "openEHR-EHR-OBSERVATION.score2_scale_simi.v1#at0004",
+        "openEHR-EHR-OBSERVATION.blood_pressure.v2#at1006",
+        "openEHR-EHR-OBSERVATION.intravascular_pressure.v0#at0005",
+        "openEHR-EHR-OBSERVATION.blood_pressure.v2#at1038",
+        "openEHR-EHR-OBSERVATION.blood_pressure.v2#at1007",
+        "openEHR-EHR-OBSERVATION.intravascular_pressure.v0#at0035"
+      ],
+      "latency_ms": 6232.97160002403
+    },
+    {
+      "id": "field_diastolic_ru",
+      "kind": "field",
+      "query": "диастолическое артериальное давление",
+      "query_en": null,
+      "sources": null,
+      "tags": [
+        "exact",
+        "ru"
+      ],
+      "metrics": {
+        "expect_empty": false,
+        "passed": true,
+        "false_positives": null,
+        "recall_at_10": 1.0,
+        "hit_at_10": true,
+        "mrr": 0.3333333333333333,
+        "first_rank": 3,
+        "found": [
+          "openehr-ehr-observation.blood_pressure.v1#at0005"
+        ],
+        "top": [
+          "openEHR-EHR-OBSERVATION.blood_pressure.v1#at1055",
+          "openEHR-EHR-OBSERVATION.abpm_simi.v1#at0065",
+          "openEHR-EHR-OBSERVATION.blood_pressure.v1#at0005",
+          "openEHR-EHR-OBSERVATION.hemodialysis_simi.v1#at0036",
+          "openEHR-EHR-OBSERVATION.blood_pressure.v1#at1038"
+        ]
+      },
+      "result_ids": [
+        "openEHR-EHR-OBSERVATION.blood_pressure.v1#at1055",
+        "openEHR-EHR-OBSERVATION.abpm_simi.v1#at0065",
+        "openEHR-EHR-OBSERVATION.blood_pressure.v1#at0005",
+        "openEHR-EHR-OBSERVATION.hemodialysis_simi.v1#at0036",
+        "openEHR-EHR-OBSERVATION.blood_pressure.v1#at1038",
+        "openEHR-EHR-OBSERVATION.blood_pressure.v2#at1006",
+        "openEHR-EHR-OBSERVATION.intravascular_pressure.v0#at0005",
+        "openEHR-EHR-OBSERVATION.blood_pressure.v2#at1038",
+        "openEHR-EHR-OBSERVATION.blood_pressure.v2#at1007",
+        "openEHR-EHR-OBSERVATION.jugular_venous_pressure.v0#at0026"
+      ],
+      "latency_ms": 6484.181199921295
+    },
+    {
+      "id": "field_map_ru",
+      "kind": "field",
+      "query": "среднее артериальное давление",
+      "query_en": null,
+      "sources": null,
+      "tags": [
+        "exact",
+        "ru"
+      ],
+      "metrics": {
+        "expect_empty": false,
+        "passed": true,
+        "false_positives": null,
+        "recall_at_10": 1.0,
+        "hit_at_10": true,
+        "mrr": 0.3333333333333333,
+        "first_rank": 3,
+        "found": [
+          "openehr-ehr-observation.blood_pressure.v1#at1006"
+        ],
+        "top": [
+          "openEHR-EHR-OBSERVATION.blood_pressure.v1#at1038",
+          "openEHR-EHR-OBSERVATION.cardiopulmonary_bypass_simi.v1#at0010",
+          "openEHR-EHR-OBSERVATION.blood_pressure.v1#at1006",
+          "openEHR-EHR-OBSERVATION.APACHE_II_scale_simi.v1#at0013",
+          "openEHR-EHR-OBSERVATION.blood_pressure.v1#at1054"
+        ]
+      },
+      "result_ids": [
+        "openEHR-EHR-OBSERVATION.blood_pressure.v1#at1038",
+        "openEHR-EHR-OBSERVATION.cardiopulmonary_bypass_simi.v1#at0010",
+        "openEHR-EHR-OBSERVATION.blood_pressure.v1#at1006",
+        "openEHR-EHR-OBSERVATION.APACHE_II_scale_simi.v1#at0013",
+        "openEHR-EHR-OBSERVATION.blood_pressure.v1#at1054",
+        "openEHR-EHR-OBSERVATION.blood_pressure.v2#at1006",
+        "openEHR-EHR-OBSERVATION.intravascular_pressure.v0#at0005",
+        "openEHR-EHR-OBSERVATION.blood_pressure.v2#at1038",
+        "openEHR-EHR-OBSERVATION.blood_pressure.v2#at1007",
+        "openEHR-EHR-OBSERVATION.intravascular_pressure.v0#at0035"
+      ],
+      "latency_ms": 6239.662499865517
+    },
+    {
+      "id": "field_pulse_pressure_ru",
+      "kind": "field",
+      "query": "пульсовое давление",
+      "query_en": null,
+      "sources": null,
+      "tags": [
+        "exact",
+        "ru"
+      ],
+      "metrics": {
+        "expect_empty": false,
+        "passed": true,
+        "false_positives": null,
+        "recall_at_10": 1.0,
+        "hit_at_10": true,
+        "mrr": 1.0,
+        "first_rank": 1,
+        "found": [
+          "openehr-ehr-observation.blood_pressure.v1#at1007"
+        ],
+        "top": [
+          "openEHR-EHR-OBSERVATION.blood_pressure.v1#at1007",
+          "openEHR-EHR-OBSERVATION.blood_pressure.v1#at1038",
+          "openEHR-EHR-OBSERVATION.cardiopulmonary_bypass_simi.v1#at0010",
+          "openEHR-EHR-OBSERVATION.intravascular_pressure.v0#at0005",
+          "openEHR-EHR-OBSERVATION.blood_pressure.v1#at1054"
+        ]
+      },
+      "result_ids": [
+        "openEHR-EHR-OBSERVATION.blood_pressure.v1#at1007",
+        "openEHR-EHR-OBSERVATION.blood_pressure.v1#at1038",
+        "openEHR-EHR-OBSERVATION.cardiopulmonary_bypass_simi.v1#at0010",
+        "openEHR-EHR-OBSERVATION.intravascular_pressure.v0#at0005",
+        "openEHR-EHR-OBSERVATION.blood_pressure.v1#at1054",
+        "openEHR-EHR-OBSERVATION.blood_pressure.v2#at1007",
+        "openEHR-EHR-OBSERVATION.blood_pressure.v2#at1006",
+        "openEHR-EHR-OBSERVATION.crusade_bleeding.v0#at0073",
+        "openEHR-EHR-OBSERVATION.grace_admission.v0#at0006"
+      ],
+      "latency_ms": 6017.85960001871
+    },
+    {
+      "id": "field_body_temp_ru",
+      "kind": "field",
+      "query": "температура тела",
+      "query_en": null,
+      "sources": null,
+      "tags": [
+        "exact",
+        "ru"
+      ],
+      "metrics": {
+        "expect_empty": false,
+        "passed": false,
+        "false_positives": null,
+        "recall_at_10": 0.0,
+        "hit_at_10": false,
+        "mrr": 0.0,
+        "first_rank": null,
+        "found": [],
+        "top": [
+          "openEHR-EHR-OBSERVATION.acss_scale_simi.v1#at0052",
+          "openEHR-EHR-OBSERVATION.cardiopulmonary_bypass_simi.v1#at0016",
+          "openEHR-EHR-EVALUATION.pregnancy_summary-simi.v0#at0.252",
+          "openEHR-EHR-OBSERVATION.body_temperature.v2#at0063",
+          "openEHR-EHR-OBSERVATION.body_temperature.v2#at0041"
+        ]
+      },
+      "result_ids": [
+        "openEHR-EHR-OBSERVATION.acss_scale_simi.v1#at0052",
+        "openEHR-EHR-OBSERVATION.cardiopulmonary_bypass_simi.v1#at0016",
+        "openEHR-EHR-EVALUATION.pregnancy_summary-simi.v0#at0.252",
+        "openEHR-EHR-OBSERVATION.body_temperature.v2#at0063",
+        "openEHR-EHR-OBSERVATION.body_temperature.v2#at0041",
+        "openEHR-EHR-OBSERVATION.air_score.v0#at0007",
+        "openEHR-EHR-OBSERVATION.news_uk_rcp.v1#at0007",
+        "openEHR-EHR-OBSERVATION.news2.v1#at0007",
+        "openEHR-EHR-OBSERVATION.hscore.v0#at0004",
+        "openEHR-EHR-CLUSTER.exam_wound.v0#at0155"
+      ],
+      "latency_ms": 5934.534700121731
+    },
+    {
+      "id": "field_body_weight_ru",
+      "kind": "field",
+      "query": "вес тела",
+      "query_en": null,
+      "sources": null,
+      "tags": [
+        "exact",
+        "ru"
+      ],
+      "metrics": {
+        "expect_empty": false,
+        "passed": true,
+        "false_positives": null,
+        "recall_at_10": 1.0,
+        "hit_at_10": true,
+        "mrr": 1.0,
+        "first_rank": 1,
+        "found": [
+          "openehr-ehr-observation.body_weight.v2#at0004"
+        ],
+        "top": [
+          "openEHR-EHR-OBSERVATION.body_weight.v2#at0004",
+          "openEHR-EHR-CLUSTER.palpation_of_fetus-simi.v1#at0057",
+          "openEHR-EHR-CLUSTER.palpation_of_fetus.v1#at0057",
+          "openEHR-EHR-CLUSTER.physical_properties_simi.v1#at0020",
+          "openEHR-EHR-OBSERVATION.tobacco_use.v0#at0016"
+        ]
+      },
+      "result_ids": [
+        "openEHR-EHR-OBSERVATION.body_weight.v2#at0004",
+        "openEHR-EHR-CLUSTER.palpation_of_fetus-simi.v1#at0057",
+        "openEHR-EHR-CLUSTER.palpation_of_fetus.v1#at0057",
+        "openEHR-EHR-CLUSTER.physical_properties_simi.v1#at0020",
+        "openEHR-EHR-OBSERVATION.tobacco_use.v0#at0016",
+        "openEHR-EHR-CLUSTER.imaging_exam-foetus.v1#at0.15",
+        "openEHR-EHR-OBSERVATION.body_weight.v2#at0024",
+        "openEHR-EHR-CLUSTER.fetus_abdominal.v0#at0055",
+        "openEHR-EHR-OBSERVATION.growth_velocity.v0#at0004"
+      ],
+      "latency_ms": 6091.669599991292
+    },
+    {
+      "id": "field_height_ru",
+      "kind": "field",
+      "query": "рост/длина тела",
+      "query_en": null,
+      "sources": null,
+      "tags": [
+        "exact",
+        "ru"
+      ],
+      "metrics": {
+        "expect_empty": false,
+        "passed": true,
+        "false_positives": null,
+        "recall_at_10": 1.0,
+        "hit_at_10": true,
+        "mrr": 1.0,
+        "first_rank": 1,
+        "found": [
+          "openehr-ehr-observation.height.v2#at0004"
+        ],
+        "top": [
+          "openEHR-EHR-OBSERVATION.height.v2#at0004",
+          "openEHR-EHR-OBSERVATION.height.v1#at0004",
+          "openEHR-EHR-OBSERVATION.body_segment_length.v1#at0004",
+          "openEHR-EHR-OBSERVATION.height.v1#at0018",
+          "openEHR-EHR-OBSERVATION.body_segment_length.v1#at0008"
+        ]
+      },
+      "result_ids": [
+        "openEHR-EHR-OBSERVATION.height.v2#at0004",
+        "openEHR-EHR-OBSERVATION.height.v1#at0004",
+        "openEHR-EHR-OBSERVATION.body_segment_length.v1#at0004",
+        "openEHR-EHR-OBSERVATION.height.v1#at0018",
+        "openEHR-EHR-OBSERVATION.body_segment_length.v1#at0008",
+        "openEHR-EHR-CLUSTER.imaging_exam-uterus.v0#at0.45",
+        "openEHR-EHR-OBSERVATION.growth_velocity.v0#at0005",
+        "openEHR-EHR-CLUSTER.imaging_exam-uterus.v0#at0.15"
+      ],
+      "latency_ms": 6140.501599991694
+    },
+    {
+      "id": "field_pulse_rate_ru",
+      "kind": "field",
+      "query": "частота пульса",
+      "query_en": null,
+      "sources": null,
+      "tags": [
+        "exact",
+        "ru"
+      ],
+      "metrics": {
+        "expect_empty": false,
+        "passed": true,
+        "false_positives": null,
+        "recall_at_10": 1.0,
+        "hit_at_10": true,
+        "mrr": 1.0,
+        "first_rank": 1,
+        "found": [
+          "openehr-ehr-observation.pulse.v1#at0004"
+        ],
+        "top": [
+          "openEHR-EHR-OBSERVATION.pulse.v1#at0004",
+          "openEHR-EHR-OBSERVATION.pulse_deficit.v0#at0004",
+          "openEHR-EHR-OBSERVATION.pulse.v1#at1036",
+          "openEHR-EHR-CLUSTER.pacemaker_settings_simi.v1#at0011",
+          "openEHR-EHR-OBSERVATION.capnography_simi.v1#at0009"
+        ]
+      },
+      "result_ids": [
+        "openEHR-EHR-OBSERVATION.pulse.v1#at0004",
+        "openEHR-EHR-OBSERVATION.pulse_deficit.v0#at0004",
+        "openEHR-EHR-OBSERVATION.pulse.v1#at1036",
+        "openEHR-EHR-CLUSTER.pacemaker_settings_simi.v1#at0011",
+        "openEHR-EHR-OBSERVATION.capnography_simi.v1#at0009",
+        "openEHR-EHR-OBSERVATION.acoustic_reflex_result.v0#at0053",
+        "openEHR-EHR-OBSERVATION.uterine_contractions.v0#at0035",
+        "openEHR-EHR-OBSERVATION.audiogram_result.v0#at0011",
+        "openEHR-EHR-OBSERVATION.audiogram_result.v0#at0144",
+        "openEHR-EHR-OBSERVATION.auditory_brainstem_response_result.v0#at0055"
+      ],
+      "latency_ms": 6053.40089998208
+    },
+    {
+      "id": "field_oxygen_saturation_ru",
+      "kind": "field",
+      "query": "насыщение кислородом",
+      "query_en": null,
+      "sources": null,
+      "tags": [
+        "paraphrase",
+        "ru"
+      ],
+      "metrics": {
+        "expect_empty": false,
+        "passed": true,
+        "false_positives": null,
+        "recall_at_10": 1.0,
+        "hit_at_10": true,
+        "mrr": 1.0,
+        "first_rank": 1,
+        "found": [
+          "openehr-ehr-observation.pulse_oximetry.v1#at0006"
+        ],
+        "top": [
+          "openEHR-EHR-OBSERVATION.pulse_oximetry.v1#at0006",
+          "openEHR-EHR-OBSERVATION.body_composition-simi.v0#at0096",
+          "openEHR-EHR-OBSERVATION.body_composition.v0#at0096",
+          "openEHR-EHR-CLUSTER.inspired_oxygen-simi.v1#at0054",
+          "openEHR-EHR-CLUSTER.inspired_oxygen.v1#at0054"
+        ]
+      },
+      "result_ids": [
+        "openEHR-EHR-OBSERVATION.pulse_oximetry.v1#at0006",
+        "openEHR-EHR-OBSERVATION.body_composition-simi.v0#at0096",
+        "openEHR-EHR-OBSERVATION.body_composition.v0#at0096",
+        "openEHR-EHR-CLUSTER.inspired_oxygen-simi.v1#at0054",
+        "openEHR-EHR-CLUSTER.inspired_oxygen.v1#at0054",
+        "openEHR-EHR-CLUSTER.inspired_oxygen.v1#at0053",
+        "openEHR-EHR-OBSERVATION.news_uk_rcp.v1#at0029",
+        "openEHR-EHR-CLUSTER.inspired_oxygen.v1#at0052"
+      ],
+      "latency_ms": 6004.09120018594
+    },
+    {
+      "id": "field_spo2_abbr",
+      "kind": "field",
+      "query": "SpO2",
+      "query_en": null,
+      "sources": null,
+      "tags": [
+        "abbreviation",
+        "en"
+      ],
+      "metrics": {
+        "expect_empty": false,
+        "passed": true,
+        "false_positives": null,
+        "recall_at_10": 1.0,
+        "hit_at_10": true,
+        "mrr": 1.0,
+        "first_rank": 1,
+        "found": [
+          "openehr-ehr-observation.pulse_oximetry.v1#at0006"
+        ],
+        "top": [
+          "openEHR-EHR-OBSERVATION.pulse_oximetry.v1#at0006",
+          "openEHR-EHR-OBSERVATION.modified_aldrete_score.v0#at0020",
+          "openEHR-EHR-OBSERVATION.pulse_oximetry.v1#at0045",
+          "openEHR-EHR-OBSERVATION.news2.v1#at0029",
+          "openEHR-EHR-CLUSTER.inspired_oxygen-simi.v1#at0052"
+        ]
+      },
+      "result_ids": [
+        "openEHR-EHR-OBSERVATION.pulse_oximetry.v1#at0006",
+        "openEHR-EHR-OBSERVATION.modified_aldrete_score.v0#at0020",
+        "openEHR-EHR-OBSERVATION.pulse_oximetry.v1#at0045",
+        "openEHR-EHR-OBSERVATION.news2.v1#at0029",
+        "openEHR-EHR-CLUSTER.inspired_oxygen-simi.v1#at0052",
+        "openEHR-EHR-CLUSTER.inspired_oxygen.v1#at0052",
+        "openEHR-EHR-OBSERVATION.pulse_oximetry.v1#at0046"
+      ],
+      "latency_ms": 5470.138399861753
+    },
+    {
+      "id": "field_address_line_ckm",
+      "kind": "field",
+      "query": "address line",
+      "query_en": null,
+      "sources": [
+        "ckm"
+      ],
+      "tags": [
+        "ckm",
+        "en"
+      ],
+      "metrics": {
+        "expect_empty": false,
+        "passed": true,
+        "false_positives": null,
+        "recall_at_10": 1.0,
+        "hit_at_10": true,
+        "mrr": 1.0,
+        "first_rank": 1,
+        "found": [
+          "openehr-ehr-cluster.address.v1#at0001"
+        ],
+        "top": [
+          "openEHR-EHR-CLUSTER.address.v1#at0001",
+          "openEHR-DEMOGRAPHIC-ADDRESS.address-provider.v0#at0031",
+          "openEHR-DEMOGRAPHIC-ADDRESS.address.v0#at0031",
+          "openEHR-DEMOGRAPHIC-ADDRESS.address.v0#at0000",
+          "openEHR-DEMOGRAPHIC-ADDRESS.address.v0#at0002"
+        ]
+      },
+      "result_ids": [
+        "openEHR-EHR-CLUSTER.address.v1#at0001",
+        "openEHR-DEMOGRAPHIC-ADDRESS.address-provider.v0#at0031",
+        "openEHR-DEMOGRAPHIC-ADDRESS.address.v0#at0031",
+        "openEHR-DEMOGRAPHIC-ADDRESS.address.v0#at0000",
+        "openEHR-DEMOGRAPHIC-ADDRESS.address.v0#at0002"
+      ],
+      "latency_ms": 746.2739001493901
+    },
+    {
+      "id": "field_postal_code_ckm",
+      "kind": "field",
+      "query": "postal code",
+      "query_en": null,
+      "sources": [
+        "ckm"
+      ],
+      "tags": [
+        "ckm",
+        "en"
+      ],
+      "metrics": {
+        "expect_empty": false,
+        "passed": true,
+        "false_positives": null,
+        "recall_at_10": 1.0,
+        "hit_at_10": true,
+        "mrr": 1.0,
+        "first_rank": 1,
+        "found": [
+          "openehr-ehr-cluster.address.v1#at0005"
+        ],
+        "top": [
+          "openEHR-EHR-CLUSTER.address.v1#at0005",
+          "openEHR-DEMOGRAPHIC-ADDRESS.address-provider.v0#at0006",
+          "openEHR-DEMOGRAPHIC-ADDRESS.address.v0#at0006",
+          "openEHR-DEMOGRAPHIC-ADDRESS.address.v0#at0002",
+          "openEHR-DEMOGRAPHIC-ADDRESS.address.v0#at0000"
+        ]
+      },
+      "result_ids": [
+        "openEHR-EHR-CLUSTER.address.v1#at0005",
+        "openEHR-DEMOGRAPHIC-ADDRESS.address-provider.v0#at0006",
+        "openEHR-DEMOGRAPHIC-ADDRESS.address.v0#at0006",
+        "openEHR-DEMOGRAPHIC-ADDRESS.address.v0#at0002",
+        "openEHR-DEMOGRAPHIC-ADDRESS.address.v0#at0000"
+      ],
+      "latency_ms": 571.8412999995053
+    },
+    {
+      "id": "garbage_quantum_engine",
+      "kind": "archetype",
+      "query": "квантовый синхрофазный двигатель",
+      "query_en": null,
+      "sources": null,
+      "tags": [
+        "garbage",
+        "ru"
+      ],
+      "metrics": {
+        "expect_empty": true,
+        "passed": false,
+        "false_positives": 1,
+        "recall_at_10": null,
+        "hit_at_10": false,
+        "mrr": null,
+        "first_rank": null,
+        "top": [
+          "openEHR-EHR-CLUSTER.locomotor_system_growth_simi.v0"
+        ]
+      },
+      "result_ids": [
+        "openEHR-EHR-CLUSTER.locomotor_system_growth_simi.v0"
+      ],
+      "latency_ms": 1266.5684998501092
+    },
+    {
+      "id": "garbage_borscht",
+      "kind": "archetype",
+      "query": "рецепт борща с капустой",
+      "query_en": null,
+      "sources": null,
+      "tags": [
+        "garbage",
+        "ru"
+      ],
+      "metrics": {
+        "expect_empty": true,
+        "passed": false,
+        "false_positives": 3,
+        "recall_at_10": null,
+        "hit_at_10": false,
+        "mrr": null,
+        "first_rank": null,
+        "top": [
+          "openEHR-EHR-COMPOSITION.prescription.v0",
+          "openEHR-EHR-CLUSTER.recipe_simi.v1",
+          "openEHR-EHR-ACTION.medication.v1"
+        ]
+      },
+      "result_ids": [
+        "openEHR-EHR-COMPOSITION.prescription.v0",
+        "openEHR-EHR-CLUSTER.recipe_simi.v1",
+        "openEHR-EHR-ACTION.medication.v1"
+      ],
+      "latency_ms": 1241.635899990797
+    },
+    {
+      "id": "garbage_bitcoin",
+      "kind": "archetype",
+      "query": "курс биткоина на завтра",
+      "query_en": null,
+      "sources": null,
+      "tags": [
+        "garbage",
+        "ru"
+      ],
+      "metrics": {
+        "expect_empty": true,
+        "passed": false,
+        "false_positives": 2,
+        "recall_at_10": null,
+        "hit_at_10": false,
+        "mrr": null,
+        "first_rank": null,
+        "top": [
+          "openEHR-EHR-EVALUATION.gambling_summary.v0",
+          "openEHR-EHR-CLUSTER.promis_bank_v10_depression.v0"
+        ]
+      },
+      "result_ids": [
+        "openEHR-EHR-EVALUATION.gambling_summary.v0",
+        "openEHR-EHR-CLUSTER.promis_bank_v10_depression.v0"
+      ],
+      "latency_ms": 1251.3327000197023
+    },
+    {
+      "id": "garbage_random",
+      "kind": "field",
+      "query": "asdf qwerty zxcv",
+      "query_en": null,
+      "sources": null,
+      "tags": [
+        "garbage",
+        "en"
+      ],
+      "metrics": {
+        "expect_empty": true,
+        "passed": false,
+        "false_positives": 6,
+        "recall_at_10": null,
+        "hit_at_10": false,
+        "mrr": null,
+        "first_rank": null,
+        "top": [
+          "openEHR-EHR-OBSERVATION.child_growth.v0#at0011",
+          "openEHR-EHR-OBSERVATION.holter_monitor-simi.v0#at0.240",
+          "openEHR-EHR-CLUSTER.pregnancy_screening_result_astraia_simi.v1#at0271",
+          "openEHR-EHR-OBSERVATION.ecg-simi.v0#at0025",
+          "openEHR-EHR-OBSERVATION.spirometry_result-simi.v2#at0.8"
+        ]
+      },
+      "result_ids": [
+        "openEHR-EHR-OBSERVATION.child_growth.v0#at0011",
+        "openEHR-EHR-OBSERVATION.holter_monitor-simi.v0#at0.240",
+        "openEHR-EHR-CLUSTER.pregnancy_screening_result_astraia_simi.v1#at0271",
+        "openEHR-EHR-OBSERVATION.ecg-simi.v0#at0025",
+        "openEHR-EHR-OBSERVATION.spirometry_result-simi.v2#at0.8",
+        "openEHR-EHR-OBSERVATION.spirometry_result-simi.v2#at0.2"
+      ],
+      "latency_ms": 7076.036399928853
+    }
+  ]
+}
