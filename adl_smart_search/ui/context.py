@@ -37,6 +37,7 @@ class TabContext:
     sim_floor_pure: float
     sim_floor_pure_cross: float
     sim_low_confidence: float
+    resources: Any = None
 
 
 def init_session_defaults(prompts: dict | None = None) -> None:

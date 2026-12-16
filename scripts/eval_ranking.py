@@ -38,6 +38,7 @@ from adl_smart_search import __version__  # noqa: E402
 from adl_smart_search.config import from_env  # noqa: E402
 from adl_smart_search.embedder import get_default_embedder  # noqa: E402
 from adl_smart_search.index_cache import _normalize_rows  # noqa: E402
+from adl_smart_search.lexical_index import LexicalIndex  # noqa: E402
 from adl_smart_search.rag import build_token_vocab, reorder_picked_with_simi_preference  # noqa: E402
 from adl_smart_search.scoring import compute_scores_multilingual, pure_floor_by_doc_lang  # noqa: E402
 from adl_smart_search.sources import discover_sources_from_values, load_all  # noqa: E402
@@ -70,6 +71,8 @@ class EvalContext:
     field_vectors: np.ndarray
     arch_vocab: set[str]
     field_vocab: set[str]
+    arch_lexical: LexicalIndex
+    field_lexical: LexicalIndex
 
 
 def _basename(path: str) -> str:
@@ -129,6 +132,8 @@ def load_context(index_dir: str, config_dir: str, model_name: str = "") -> EvalC
         field_vectors=field_vectors,
         arch_vocab=build_token_vocab(docs, field="anchor"),
         field_vocab=build_token_vocab(field_docs, field="anchor"),
+        arch_lexical=LexicalIndex(docs),
+        field_lexical=LexicalIndex(field_docs),
     )
 
 
@@ -196,20 +201,20 @@ def validate_queries(queries: list[dict], ctx: EvalContext) -> list[str]:
 
 def _filtered_docs(
     docs: list[dict], vectors: np.ndarray, sources: list[str] | None
-) -> tuple[list[dict], np.ndarray]:
+) -> tuple[list[dict], np.ndarray, list[int]]:
     if not sources:
-        return docs, vectors
+        return docs, vectors, list(range(len(docs)))
     allowed = {str(s).strip().lower() for s in sources if str(s).strip()}
     if not allowed:
-        return docs, vectors
+        return docs, vectors, list(range(len(docs)))
     kept = [
         i
         for i, d in enumerate(docs)
         if str(d.get("source") or "local").strip().lower() in allowed
     ]
     if not kept:
-        return [], vectors[:0]
-    return [docs[i] for i in kept], vectors[kept]
+        return [], vectors[:0], []
+    return [docs[i] for i in kept], vectors[kept], kept
 
 
 def search_ids(ctx: EvalContext, spec: dict) -> list[str]:
@@ -217,10 +222,18 @@ def search_ids(ctx: EvalContext, spec: dict) -> list[str]:
     kind = spec["kind"]
     if kind == "archetype":
         docs_all, vectors_all, vocab = ctx.docs, ctx.vectors, ctx.arch_vocab
+        lexical_all = ctx.arch_lexical
     else:
-        docs_all, vectors_all, vocab = ctx.field_docs, ctx.field_vectors, ctx.field_vocab
+        docs_all, vectors_all, vocab = (
+            ctx.field_docs,
+            ctx.field_vectors,
+            ctx.field_vocab,
+        )
+        lexical_all = ctx.field_lexical
 
-    docs, vectors = _filtered_docs(docs_all, vectors_all, spec.get("sources"))
+    docs, vectors, positions = _filtered_docs(
+        docs_all, vectors_all, spec.get("sources")
+    )
     if not docs:
         return []
 
@@ -244,6 +257,8 @@ def search_ids(ctx: EvalContext, spec: dict) -> list[str]:
         token_vocab=vocab,
         expanded_query=expanded_query,
         phrase_bonus=float(ctx.cfg.phrase_bonus),
+        lexical_index=lexical_all,
+        lexical_positions=positions,
     )
 
     def rank_group(indices: list[int]):

@@ -10,12 +10,14 @@ from __future__ import annotations
 
 import logging
 import os
-from dataclasses import dataclass
+import threading
+from dataclasses import dataclass, field
 
 import numpy as np
 import streamlit as st
 
 from .index_files import index_filenames
+from .lexical_index import LexicalIndex
 from .rag import build_token_vocab
 from .sources import SourceSpec, load_all
 
@@ -31,6 +33,25 @@ class IndexResources:
     arch_token_vocab: set[str]
     field_token_vocab: set[str]
     bundles: list
+    arch_lexical: LexicalIndex | None = None
+    field_lexical: LexicalIndex | None = None
+    _lexical_lock: threading.Lock = field(
+        default_factory=threading.Lock, repr=False, compare=False
+    )
+
+    def get_lexical(self, kind: str) -> LexicalIndex:
+        """Лениво строит лексический индекс один раз для этого набора индексов."""
+        attr = "field_lexical" if kind == "field" else "arch_lexical"
+        current = getattr(self, attr)
+        if current is not None:
+            return current
+        with self._lexical_lock:
+            current = getattr(self, attr)
+            if current is None:
+                docs = self.field_docs if kind == "field" else self.docs
+                current = LexicalIndex(docs)
+                setattr(self, attr, current)
+        return current
 
 
 def _normalize_rows(mat):

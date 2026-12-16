@@ -1481,6 +1481,15 @@ def render_search_tab(ctx: TabContext, spec: SearchTabSpec, docs, vectors) -> No
 
             with st.spinner("Подготовка модели и поиск..."):
                 _run_pending_dim_check(ctx)
+                lexical_index = None
+                lexical_positions = None
+                resources = getattr(ctx, "resources", None)
+                if resources is not None:
+                    lexical_index = resources.get_lexical(
+                        spec.index_kind
+                        or ("archetype" if prefix == "arch" else "field")
+                    )
+                    lexical_positions = back
                 scores, similarities, bonus, penalty, match_debug = (
                     compute_scores_multilingual(
                         query=query,
@@ -1496,6 +1505,8 @@ def render_search_tab(ctx: TabContext, spec: SearchTabSpec, docs, vectors) -> No
                         token_vocab=st.session_state.get(spec.vocab_key),
                         expanded_query=expanded_query,
                         phrase_bonus=ctx.phrase_bonus,
+                        lexical_index=lexical_index,
+                        lexical_positions=lexical_positions,
                     )
                 )
 

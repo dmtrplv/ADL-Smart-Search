@@ -18,8 +18,8 @@
     "expected_total": 23,
     "garbage_passed": 0,
     "garbage_total": 4,
-    "latency_ms_median": 1241.635899990797,
-    "latency_ms_p95": 6239.662499865517,
+    "latency_ms_median": 116.5984000544995,
+    "latency_ms_p95": 496.2802999652922,
     "by_kind": {
       "archetype": {
         "total": 14,
@@ -172,7 +172,7 @@
         "openEHR-EHR-OBSERVATION.blood_pressure.v2",
         "openEHR-EHR-OBSERVATION.jugular_venous_pressure.v0"
       ],
-      "latency_ms": 1086.9432999752462
+      "latency_ms": 87.68570004031062
     },
     {
       "id": "arch_body_temp_ru",
@@ -208,7 +208,7 @@
         "openEHR-EHR-OBSERVATION.temperature.v0",
         "openEHR-EHR-OBSERVATION.hscore.v0"
       ],
-      "latency_ms": 1105.354700004682
+      "latency_ms": 47.92129993438721
     },
     {
       "id": "arch_body_weight_ru",
@@ -246,7 +246,7 @@
         "openEHR-EHR-OBSERVATION.ideal_body_weight_simi.v0",
         "openEHR-EHR-OBSERVATION.height.v2"
       ],
-      "latency_ms": 1063.8342001475394
+      "latency_ms": 64.27809991873801
     },
     {
       "id": "arch_height_ru",
@@ -288,7 +288,7 @@
         "openEHR-EHR-OBSERVATION.fetal_growth.v0",
         "openEHR-EHR-OBSERVATION.child_growth_indicator.v0"
       ],
-      "latency_ms": 490.03940005786717
+      "latency_ms": 37.20779996365309
     },
     {
       "id": "arch_pulse_ru",
@@ -326,7 +326,7 @@
         "openEHR-EHR-OBSERVATION.pulse.v2",
         "openEHR-EHR-OBSERVATION.heart_score.v0"
       ],
-      "latency_ms": 490.1014999486506
+      "latency_ms": 52.87949997000396
     },
     {
       "id": "arch_oxygen_saturation_ru",
@@ -364,7 +364,7 @@
         "openEHR-EHR-INSTRUCTION.supplemental_oxygen_order.v0",
         "openEHR-EHR-OBSERVATION.pf_ratio.v1"
       ],
-      "latency_ms": 1054.772000061348
+      "latency_ms": 55.22340000607073
     },
     {
       "id": "arch_ivl_abbr",
@@ -405,7 +405,7 @@
         "openEHR-EHR-CLUSTER.imaging_exam-lymph_node_group.v0",
         "openEHR-EHR-OBSERVATION.aldrete_score.v0"
       ],
-      "latency_ms": 497.15259997174144
+      "latency_ms": 52.72089992649853
     },
     {
       "id": "arch_chss_abbr",
@@ -448,7 +448,7 @@
         "openEHR-EHR-OBSERVATION.berg_balance_scale.v1",
         "openEHR-EHR-OBSERVATION.laboratory_test_result.v1"
       ],
-      "latency_ms": 492.88549995981157
+      "latency_ms": 41.01200005970895
     },
     {
       "id": "ckm_address_ru_to_en",
@@ -485,7 +485,7 @@
         "openEHR-EHR-CLUSTER.address.v1",
         "openEHR-DEMOGRAPHIC-ADDRESS.electronic_communication.v0"
       ],
-      "latency_ms": 295.40099995210767
+      "latency_ms": 34.218099899590015
     },
     {
       "id": "ckm_bp_en",
@@ -521,7 +521,7 @@
         "openEHR-EHR-OBSERVATION.intravascular_pressure.v0",
         "openEHR-EHR-OBSERVATION.news2.v1"
       ],
-      "latency_ms": 612.3781998176128
+      "latency_ms": 49.61870005354285
     },
     {
       "id": "ckm_adverse_reaction_en",
@@ -557,7 +557,7 @@
         "openEHR-EHR-CLUSTER.adverse_reaction_event.v1",
         "openEHR-EHR-COMPOSITION.adverse_reaction_list.v1"
       ],
-      "latency_ms": 735.7057000044733
+      "latency_ms": 351.6330001875758
     },
     {
       "id": "field_systolic_ru",
@@ -598,7 +598,7 @@
         "openEHR-EHR-OBSERVATION.blood_pressure.v2#at1007",
         "openEHR-EHR-OBSERVATION.intravascular_pressure.v0#at0035"
       ],
-      "latency_ms": 6232.97160002403
+      "latency_ms": 181.15560011938214
     },
     {
       "id": "field_diastolic_ru",
@@ -641,7 +641,7 @@
         "openEHR-EHR-OBSERVATION.blood_pressure.v2#at1007",
         "openEHR-EHR-OBSERVATION.jugular_venous_pressure.v0#at0026"
       ],
-      "latency_ms": 6484.181199921295
+      "latency_ms": 489.45780005306005
     },
     {
       "id": "field_map_ru",
@@ -684,7 +684,7 @@
         "openEHR-EHR-OBSERVATION.blood_pressure.v2#at1007",
         "openEHR-EHR-OBSERVATION.intravascular_pressure.v0#at0035"
       ],
-      "latency_ms": 6239.662499865517
+      "latency_ms": 196.5815001167357
     },
     {
       "id": "field_pulse_pressure_ru",
@@ -726,7 +726,7 @@
         "openEHR-EHR-OBSERVATION.crusade_bleeding.v0#at0073",
         "openEHR-EHR-OBSERVATION.grace_admission.v0#at0006"
       ],
-      "latency_ms": 6017.85960001871
+      "latency_ms": 204.01400001719594
     },
     {
       "id": "field_body_temp_ru",
@@ -767,7 +767,7 @@
         "openEHR-EHR-OBSERVATION.hscore.v0#at0004",
         "openEHR-EHR-CLUSTER.exam_wound.v0#at0155"
       ],
-      "latency_ms": 5934.534700121731
+      "latency_ms": 504.0355999954045
     },
     {
       "id": "field_body_weight_ru",
@@ -809,7 +809,7 @@
         "openEHR-EHR-CLUSTER.fetus_abdominal.v0#at0055",
         "openEHR-EHR-OBSERVATION.growth_velocity.v0#at0004"
       ],
-      "latency_ms": 6091.669599991292
+      "latency_ms": 189.0255999751389
     },
     {
       "id": "field_height_ru",
@@ -850,7 +850,7 @@
         "openEHR-EHR-OBSERVATION.growth_velocity.v0#at0005",
         "openEHR-EHR-CLUSTER.imaging_exam-uterus.v0#at0.15"
       ],
-      "latency_ms": 6140.501599991694
+      "latency_ms": 496.2802999652922
     },
     {
       "id": "field_pulse_rate_ru",
@@ -893,7 +893,7 @@
         "openEHR-EHR-OBSERVATION.audiogram_result.v0#at0144",
         "openEHR-EHR-OBSERVATION.auditory_brainstem_response_result.v0#at0055"
       ],
-      "latency_ms": 6053.40089998208
+      "latency_ms": 191.32980005815625
     },
     {
       "id": "field_oxygen_saturation_ru",
@@ -934,7 +934,7 @@
         "openEHR-EHR-OBSERVATION.news_uk_rcp.v1#at0029",
         "openEHR-EHR-CLUSTER.inspired_oxygen.v1#at0052"
       ],
-      "latency_ms": 6004.09120018594
+      "latency_ms": 489.48139999993145
     },
     {
       "id": "field_spo2_abbr",
@@ -974,7 +974,7 @@
         "openEHR-EHR-CLUSTER.inspired_oxygen.v1#at0052",
         "openEHR-EHR-OBSERVATION.pulse_oximetry.v1#at0046"
       ],
-      "latency_ms": 5470.138399861753
+      "latency_ms": 241.9913997873664
     },
     {
       "id": "field_address_line_ckm",
@@ -1014,7 +1014,7 @@
         "openEHR-DEMOGRAPHIC-ADDRESS.address.v0#at0000",
         "openEHR-DEMOGRAPHIC-ADDRESS.address.v0#at0002"
       ],
-      "latency_ms": 746.2739001493901
+      "latency_ms": 398.1807001400739
     },
     {
       "id": "field_postal_code_ckm",
@@ -1054,7 +1054,7 @@
         "openEHR-DEMOGRAPHIC-ADDRESS.address.v0#at0002",
         "openEHR-DEMOGRAPHIC-ADDRESS.address.v0#at0000"
       ],
-      "latency_ms": 571.8412999995053
+      "latency_ms": 97.58509998209774
     },
     {
       "id": "garbage_quantum_engine",
@@ -1081,7 +1081,7 @@
       "result_ids": [
         "openEHR-EHR-CLUSTER.locomotor_system_growth_simi.v0"
       ],
-      "latency_ms": 1266.5684998501092
+      "latency_ms": 116.5984000544995
     },
     {
       "id": "garbage_borscht",
@@ -1112,7 +1112,7 @@
         "openEHR-EHR-CLUSTER.recipe_simi.v1",
         "openEHR-EHR-ACTION.medication.v1"
       ],
-      "latency_ms": 1241.635899990797
+      "latency_ms": 56.48940009996295
     },
     {
       "id": "garbage_bitcoin",
@@ -1141,7 +1141,7 @@
         "openEHR-EHR-EVALUATION.gambling_summary.v0",
         "openEHR-EHR-CLUSTER.promis_bank_v10_depression.v0"
       ],
-      "latency_ms": 1251.3327000197023
+      "latency_ms": 69.89219994284213
     },
     {
       "id": "garbage_random",
@@ -1177,7 +1177,7 @@
         "openEHR-EHR-OBSERVATION.spirometry_result-simi.v2#at0.8",
         "openEHR-EHR-OBSERVATION.spirometry_result-simi.v2#at0.2"
       ],
-      "latency_ms": 7076.036399928853
+      "latency_ms": 545.5819999333471
     }
   ]
 }

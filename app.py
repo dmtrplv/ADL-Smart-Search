@@ -482,6 +482,7 @@ def main():
         sim_floor_pure=float(state.sim_floor_pure),
         sim_floor_pure_cross=float(cfg.sim_floor_pure_cross),
         sim_low_confidence=float(cfg.sim_low_confidence),
+        resources=resources,
     )
 
     view = st.segmented_control(

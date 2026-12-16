@@ -386,6 +386,9 @@ def _scan_lexical_stats(
     kws: list[str],
     patterns: list[re.Pattern],
     phrase_patterns: list[tuple[str, re.Pattern, re.Pattern]] | None = None,
+    *,
+    lexical_index=None,
+    lexical_positions: list[int] | None = None,
 ) -> dict:
     """Один проход по корпусу: df, tf, длины документов, зоны совпадений.
 
@@ -398,7 +401,20 @@ def _scan_lexical_stats(
       in_file/in_anchor/in_searchable/in_misuse[i] — зоны совпадений;
       phrase_score[i] — 1.0 для точной фразы, 0.8 для фразы с одним вставным словом;
       in_phrases[i] — найденные фразы (для подсветки).
+
+    Если передан ``lexical_index`` (предвычисленный ``LexicalIndex``), проход
+    берёт только документы с совпавшими словами; результат эквивалентен
+    полному проходу. ``lexical_positions`` — соответствие текущих ``docs``
+    исходным документам индекса (для отфильтрованных источников).
     """
+    if lexical_index is not None:
+        return lexical_index.scan(
+            docs,
+            kws,
+            patterns,
+            phrase_patterns,
+            doc_positions=lexical_positions,
+        )
     n = len(docs)
     n_kw = len(kws)
     df = np.zeros(n_kw, dtype=np.float32)
@@ -522,6 +538,8 @@ def compute_scores(
     normalize_lexical: bool = True,
     phrase_bonus: float = 0.0,
     phrase_query: str | None = None,
+    lexical_index=None,
+    lexical_positions: list[int] | None = None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, Dict[int, dict]]:
     """Считает score/similarity/lex/демоушен для набора документов.
 
@@ -575,7 +593,14 @@ def compute_scores(
         phrase_patterns = _compile_phrase_patterns(_phrase_candidates(phrase_source))
 
     if patterns or phrase_patterns:
-        stats = _scan_lexical_stats(docs, kws, patterns, phrase_patterns)
+        stats = _scan_lexical_stats(
+            docs,
+            kws,
+            patterns,
+            phrase_patterns,
+            lexical_index=lexical_index,
+            lexical_positions=lexical_positions,
+        )
         lex_raw, _idf = _bm25_scores(stats, n)
         lex = _normalize_lexical(lex_raw) if normalize_lexical else lex_raw.astype(np.float32)
         phrase = stats["phrase_score"]
@@ -638,6 +663,8 @@ def compute_scores_multilingual(
     expanded_query: str | None = None,
     local_sources: tuple[str, ...] = ("local",),
     phrase_bonus: float = 0.0,
+    lexical_index=None,
+    lexical_positions: list[int] | None = None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, Dict[int, dict]]:
     """Мультиязычная версия compute_scores для мульти-источников.
 
@@ -675,7 +702,8 @@ def compute_scores_multilingual(
 
     local_set = set(local_sources or ("local",))
     local_idx = [i for i, d in enumerate(docs) if (d.get("source") or "local") in local_set]
-    other_idx = [i for i in range(n) if i not in set(local_idx)]
+    local_idx_set = set(local_idx)
+    other_idx = [i for i in range(n) if i not in local_idx_set]
 
     groups: list[tuple] = []
     for grp, q_use, group_name in (
@@ -691,6 +719,11 @@ def compute_scores_multilingual(
         # Лексика активна, только если язык запроса совпадает с языком документов.
         lexical_ok = True if group_name == "local" else not has_cyrillic(q_use)
         sims_grp = shared_sims[grp] if shared_sims is not None else None
+        group_positions = (
+            [lexical_positions[i] for i in grp]
+            if lexical_positions is not None
+            else None
+        )
         _g_scores, g_simi, g_lex_raw, g_dem, g_debug = compute_scores(
             query=query,
             docs=grp_docs,
@@ -711,6 +744,8 @@ def compute_scores_multilingual(
             # (lexical_ok=False), и фразы тоже не ищутся.
             phrase_bonus=phrase_bonus,
             phrase_query=query if group_name == "local" else (q_en if lexical_ok else None),
+            lexical_index=lexical_index,
+            lexical_positions=group_positions,
         )
         g_phrase = np.array(
             [
