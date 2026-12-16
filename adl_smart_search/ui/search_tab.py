@@ -17,9 +17,9 @@ import uuid
 from dataclasses import dataclass
 from typing import Any, Callable
 
-import numpy as np
 import streamlit as st
 
+from adl_smart_search import search_service
 from adl_smart_search.index_store import ensure_embedding_dim_compatible
 from adl_smart_search.llm import LLMError, chat_with_continuation
 from adl_smart_search.orchestrator import make_llm_dialog
@@ -38,11 +38,8 @@ from adl_smart_search.query_expand import (
 )
 from adl_smart_search.rag import (
     _stem_prefix,
-    compute_scores_multilingual,
     is_low_confidence,
     make_rag_selection_key,
-    pure_floor_by_doc_lang,
-    reorder_picked_with_simi_preference,
 )
 from adl_smart_search.scoring import _SHORT_STOPWORDS, is_lexical_match, phrase_matches
 from adl_smart_search.ui.context import TabContext, prompts_from_session
@@ -63,20 +60,20 @@ from adl_smart_search.ui.llm_provider import (
     CHAT_PROVIDER_OPTIONS,
     selected_chat_provider,
 )
-from adl_smart_search.ui.settings import select_indices_by_relevance
 from adl_smart_search.ui.utils import filter_docs, short_token_hint
 
 logger = logging.getLogger(__name__)
 
-# «Показать ещё»: шаг выдачи и общий потолок (включая первичный отбор).
-_SHOW_MORE_STEP = 5
-_SHOW_MORE_LIMIT = 50
+# Совместимость с прежними именами: логика поиска живёт в search_service.
+_SHOW_MORE_LIMIT = search_service.SHOW_MORE_LIMIT
+_STRONG_LEX_MIN = search_service.STRONG_LEX_MIN
+_STRONG_LEX_SIM_FLOOR = search_service.STRONG_LEX_SIM_FLOOR
+_effective_cross_floor = search_service.effective_cross_floor
+_group_result_indices = search_service.group_result_indices
+_nearest_suggestions = search_service.nearest_suggestions
 
-# Очень сильное лексическое совпадение (нормированный BM25) может пройти
-# с чуть меньшей семантической близостью. Это возвращает точные короткие
-# запросы («Рост» → height, «Вес» → body_weight), не открывая дорогу мусору.
-_STRONG_LEX_MIN = 0.9
-_STRONG_LEX_SIM_FLOOR = 0.22
+# «Показать ещё»: шаг выдачи (потолок и пороги — в search_service).
+_SHOW_MORE_STEP = 5
 
 # Сколько вариантов расширения запроса показываем и берём из ответа ИИ.
 _EXPAND_TERMS_LIMIT = 5
@@ -812,13 +809,6 @@ def _run_pending_dim_check(ctx: TabContext) -> None:
         st.session_state["embed_dim_check_pending"] = []
 
 
-def _effective_cross_floor(ctx: TabContext, spec: SearchTabSpec) -> float:
-    """Порог «только по смыслу» для другого языка: настройка вкладки или конфига."""
-    if spec.sim_floor_pure_cross is not None:
-        return float(spec.sim_floor_pure_cross)
-    return float(ctx.sim_floor_pure_cross)
-
-
 def render_source_badges(sources) -> None:
     """Цветные метки источников для одного результата (local, CKM)."""
     keys: list[str] = []
@@ -843,41 +833,6 @@ def _short_file_name(doc: dict) -> str:
     if fn.lower().endswith(".adl"):
         fn = fn[:-4]
     return fn
-
-
-def _group_result_indices(
-    indices: list[int],
-    docs: list[dict],
-    group_key,
-) -> list[list[int]]:
-    """Схлопывает результаты с одинаковым ключом из разных источников.
-
-    ``indices`` уже упорядочены по релевантности, поэтому группа встаёт на
-    место первого (лучшего) представителя. Документы одного и того же источника
-    не сливаются: одинаковое имя в local дважды — это два разных результата.
-    """
-    if group_key is None:
-        return [[int(i)] for i in indices]
-
-    groups: list[list[int]] = []
-    by_key: dict[str, list[int]] = {}
-    for idx in indices:
-        idx = int(idx)
-        doc = docs[idx]
-        key = str(group_key(doc) or "")
-        if not key:
-            groups.append([idx])
-            continue
-        source = str(doc.get("source") or "local")
-        for gi in by_key.get(key, []):
-            group_sources = {str(docs[i].get("source") or "local") for i in groups[gi]}
-            if source not in group_sources:
-                groups[gi].append(idx)
-                break
-        else:
-            groups.append([idx])
-            by_key.setdefault(key, []).append(len(groups) - 1)
-    return groups
 
 
 def _group_pick_key(prefix: str, docs: list[dict], indices: list[int]) -> str:
@@ -989,21 +944,6 @@ def dev_legend(keyword_bonus: float, phrase_bonus: float = 0.0) -> str:
         "Результаты источников сортируются по score; z показан справочно "
         "и на порядок не влияет."
     )
-
-
-def _nearest_suggestions(similarities, docs, limit: int = 3) -> list[dict]:
-    """Ближайшие по схожести документы — подсказки, когда ничего не нашлось."""
-    try:
-        sims = np.asarray(similarities, dtype=np.float32)
-    except Exception:
-        return []
-    if sims.size == 0:
-        return []
-    k = max(0, int(limit))
-    if not k:
-        return []
-    order = np.argsort(sims)[::-1][:k]
-    return [{"index": int(i), "sim": float(sims[i])} for i in order]
 
 
 # Кэш переводов на время сессии: один и тот же запрос переводится один раз,
@@ -1482,72 +1422,44 @@ def render_search_tab(ctx: TabContext, spec: SearchTabSpec, docs, vectors) -> No
             with st.spinner("Подготовка модели и поиск..."):
                 _run_pending_dim_check(ctx)
                 lexical_index = None
-                lexical_positions = None
                 resources = getattr(ctx, "resources", None)
                 if resources is not None:
                     lexical_index = resources.get_lexical(
                         spec.index_kind
                         or ("archetype" if prefix == "arch" else "field")
                     )
-                    lexical_positions = back
-                scores, similarities, bonus, penalty, match_debug = (
-                    compute_scores_multilingual(
-                        query=query,
-                        docs=f_docs,
-                        vectors=f_vecs,
-                        embedder=ctx.embedder,
-                        query_en=query_en,
-                        keyword_bonus=ctx.keyword_bonus,
-                        misuse_penalty=ctx.misuse_penalty,
-                        weak_match_penalty=ctx.weak_match_penalty,
-                        enable_misuse_penalty=ctx.enable_misuse_penalty,
-                        enable_weak_match_penalty=ctx.enable_weak_match_penalty,
-                        token_vocab=st.session_state.get(spec.vocab_key),
-                        expanded_query=expanded_query,
-                        phrase_bonus=ctx.phrase_bonus,
-                        lexical_index=lexical_index,
-                        lexical_positions=lexical_positions,
-                    )
+                cross_floor = _effective_cross_floor(ctx, spec)
+                search = search_service.run_search(
+                    docs=f_docs,
+                    vectors=f_vecs,
+                    embedder=ctx.embedder,
+                    query=query,
+                    query_en=query_en,
+                    expanded_query=expanded_query,
+                    keyword_bonus=ctx.keyword_bonus,
+                    phrase_bonus=ctx.phrase_bonus,
+                    misuse_penalty=ctx.misuse_penalty,
+                    weak_match_penalty=ctx.weak_match_penalty,
+                    enable_misuse_penalty=ctx.enable_misuse_penalty,
+                    enable_weak_match_penalty=ctx.enable_weak_match_penalty,
+                    token_vocab=st.session_state.get(spec.vocab_key),
+                    lexical_index=lexical_index,
+                    strictness=ctx.auto_strictness,
+                    max_results=int(ctx.max_results),
+                    min_k=spec.min_k,
+                    sim_floor=float(ctx.sim_floor),
+                    sim_floor_pure=float(ctx.sim_floor_pure),
+                    cross_floor=cross_floor,
+                    simi_pref_eps=float(ctx.cfg.simi_pref_eps),
+                    extend_k=_SHOW_MORE_LIMIT,
+                    group_key=spec.group_key,
+                    all_docs=docs,
+                    positions=back,
+                    strong_lex_min=_STRONG_LEX_MIN,
+                    strong_lex_sim_floor=_STRONG_LEX_SIM_FLOOR,
                 )
 
-            adjusted_scores: dict[int, float] = {}
-
-            def _rank_group(idxs: list[int]):
-                ordered, group_scores = reorder_picked_with_simi_preference(
-                    [int(i) for i in idxs],
-                    f_docs,
-                    scores,
-                    eps=float(ctx.cfg.simi_pref_eps),
-                )
-                for k, v in (group_scores or {}).items():
-                    adjusted_scores[int(k)] = float(v)
-                return ordered, group_scores
-
-            cross_floor = _effective_cross_floor(ctx, spec)
-            pure_floors = pure_floor_by_doc_lang(
-                f_docs,
-                query=query,
-                expanded_query=expanded_query,
-                same_floor=float(ctx.sim_floor_pure),
-                cross_floor=cross_floor,
-            )
-            top_local, sel_info = select_indices_by_relevance(
-                scores,
-                similarities,
-                bonus,
-                strictness=ctx.auto_strictness,
-                max_k=int(ctx.max_results),
-                min_k=spec.min_k,
-                sources=[d.get("source") or "local" for d in f_docs],
-                sim_floor=float(ctx.sim_floor),
-                sim_floor_pure=float(ctx.sim_floor_pure),
-                sim_floor_pure_by_idx=pure_floors,
-                extend_k=_SHOW_MORE_LIMIT,
-                rank_within_group=_rank_group,
-                strong_lex_min=_STRONG_LEX_MIN,
-                strong_lex_sim_floor=_STRONG_LEX_SIM_FLOOR,
-            )
-
+            sel_info = search.selection
             if ctx.dev_mode:
                 groups_info = sel_info.get("groups") or {}
                 selection_parts = [
@@ -1584,48 +1496,25 @@ def render_search_tab(ctx: TabContext, spec: SearchTabSpec, docs, vectors) -> No
 
             # «Показать ещё»: храним расширенный список (первичный отбор + запас),
             # а показываем только первые `visible_count` из него.
-            candidate_local = list(sel_info.get("candidates") or top_local)
-            top_indices = [back[i] for i in candidate_local]
-            debug_back = {back[i]: v for i, v in match_debug.items()}
-            score_back = {
-                back[i]: float(adjusted_scores.get(i, scores[i]))
-                for i in candidate_local
-            }
-            sim_back = {back[i]: float(similarities[i]) for i in candidate_local}
-            bonus_back = {back[i]: float(bonus[i]) for i in candidate_local}
-            penalty_back = {back[i]: float(penalty[i]) for i in candidate_local}
-            zscores = sel_info.get("zscores") or {}
-            z_back = {back[i]: float(zscores.get(i, 0.0)) for i in candidate_local}
-
-            st.session_state[f"{prefix}_top_indices"] = top_indices
-            result_groups = _group_result_indices(top_indices, docs, spec.group_key)
-            picked_groups = _group_result_indices(
-                [back[i] for i in top_local], docs, spec.group_key
-            )
+            st.session_state[f"{prefix}_top_indices"] = search.top_indices
+            result_groups = search.result_groups
             st.session_state[f"{prefix}_result_groups"] = result_groups
             # Сначала показываем только первичный топ, как и до группировки;
             # остальные кандидаты остаются за «Показать ещё».
-            st.session_state[f"{prefix}_visible_count"] = min(
-                len(picked_groups) if picked_groups else len(result_groups),
-                _SHOW_MORE_LIMIT,
-            )
+            st.session_state[f"{prefix}_visible_count"] = search.visible_count
             # Новый поиск: «Выбрать все» сбрасываем, галочки прошлой выдачи не трогаем.
             st.session_state[f"{prefix}_pick_all"] = False
-            st.session_state[f"{prefix}_match_debug"] = debug_back
-            st.session_state[f"{prefix}_score_by_idx"] = score_back
-            st.session_state[f"{prefix}_similarity_by_idx"] = sim_back
-            st.session_state[f"{prefix}_bonus_by_idx"] = bonus_back
-            st.session_state[f"{prefix}_penalty_by_idx"] = penalty_back
-            st.session_state[f"{prefix}_zscore_by_idx"] = z_back
-            st.session_state[f"{prefix}_suggestions"] = [
-                {"index": back[s["index"]], "sim": s["sim"]}
-                for s in _nearest_suggestions(similarities, f_docs, limit=3)
-                if s["index"] < len(back)
-            ]
+            st.session_state[f"{prefix}_match_debug"] = search.debug_back
+            st.session_state[f"{prefix}_score_by_idx"] = search.score_back
+            st.session_state[f"{prefix}_similarity_by_idx"] = search.sim_back
+            st.session_state[f"{prefix}_bonus_by_idx"] = search.bonus_back
+            st.session_state[f"{prefix}_penalty_by_idx"] = search.penalty_back
+            st.session_state[f"{prefix}_zscore_by_idx"] = search.z_back
+            st.session_state[f"{prefix}_suggestions"] = search.suggestions
             st.session_state[f"{prefix}_translation_note"] = translation_note
             st.session_state[f"{prefix}_query_en_used"] = query_en
             st.session_state[f"{prefix}_query_en"] = query_en
-            st.session_state[f"{prefix}_scores"] = scores.tolist()
+            st.session_state[f"{prefix}_scores"] = search.scores.tolist()
             st.session_state[f"{prefix}_searched"] = True
 
         st.session_state["last_query"] = query

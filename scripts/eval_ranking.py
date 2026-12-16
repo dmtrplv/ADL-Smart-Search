@@ -4,9 +4,9 @@
 
     .venv\\Scripts\\python.exe scripts\\eval_ranking.py
 
-Скрипт не использует Streamlit: он повторяет основную цепочку поиска
-(фильтр источника -> multilingual scoring -> отбор -> схлопывание local+CKM
-для архетипов) и печатает метрики по каждому запросу:
+Скрипт не использует Streamlit: он вызывает общий сервис поиска
+(``adl_smart_search.search_service.run_search``), тот же, что и интерфейс,
+и печатает метрики по каждому запросу:
 
 * recall@10 — доля ожидаемых результатов в первой десятке;
 * MRR — обратная позиция первого ожидаемого результата;
@@ -39,18 +39,16 @@ from adl_smart_search.config import from_env  # noqa: E402
 from adl_smart_search.embedder import get_default_embedder  # noqa: E402
 from adl_smart_search.index_cache import _normalize_rows  # noqa: E402
 from adl_smart_search.lexical_index import LexicalIndex  # noqa: E402
-from adl_smart_search.rag import build_token_vocab, reorder_picked_with_simi_preference  # noqa: E402
-from adl_smart_search.scoring import compute_scores_multilingual, pure_floor_by_doc_lang  # noqa: E402
-from adl_smart_search.sources import discover_sources_from_values, load_all  # noqa: E402
-from adl_smart_search.ui.search_tab import (  # noqa: E402
-    _STRONG_LEX_MIN,
-    _STRONG_LEX_SIM_FLOOR,
-    _group_result_indices,
+from adl_smart_search.rag import build_token_vocab  # noqa: E402
+from adl_smart_search.search_service import (  # noqa: E402
+    STRONG_LEX_MIN,
+    STRONG_LEX_SIM_FLOOR,
+    run_search,
 )
+from adl_smart_search.sources import discover_sources_from_values, load_all  # noqa: E402
 from adl_smart_search.ui.settings import (  # noqa: E402
     apply_search_settings,
     load_settings,
-    select_indices_by_relevance,
 )
 from adl_smart_search.ui.tab_archetypes import _archetype_version_key  # noqa: E402
 
@@ -223,6 +221,7 @@ def search_ids(ctx: EvalContext, spec: dict) -> list[str]:
     if kind == "archetype":
         docs_all, vectors_all, vocab = ctx.docs, ctx.vectors, ctx.arch_vocab
         lexical_all = ctx.arch_lexical
+        group_key = _archetype_version_key
     else:
         docs_all, vectors_all, vocab = (
             ctx.field_docs,
@@ -230,6 +229,7 @@ def search_ids(ctx: EvalContext, spec: dict) -> list[str]:
             ctx.field_vocab,
         )
         lexical_all = ctx.field_lexical
+        group_key = None
 
     docs, vectors, positions = _filtered_docs(
         docs_all, vectors_all, spec.get("sources")
@@ -243,74 +243,53 @@ def search_ids(ctx: EvalContext, spec: dict) -> list[str]:
     if expanded_query is not None:
         expanded_query = str(expanded_query).strip() or None
 
-    scores, similarities, bonus, _demotion, _debug = compute_scores_multilingual(
-        query=query,
+    result = run_search(
         docs=docs,
         vectors=vectors,
         embedder=ctx.embedder,
+        query=query,
         query_en=query_en,
+        expanded_query=expanded_query,
         keyword_bonus=float(ctx.cfg.keyword_bonus),
+        phrase_bonus=float(ctx.cfg.phrase_bonus),
         misuse_penalty=float(ctx.cfg.misuse_penalty),
         weak_match_penalty=float(ctx.cfg.weak_match_penalty),
         enable_misuse_penalty=bool(ctx.cfg.enable_misuse_penalty),
         enable_weak_match_penalty=bool(ctx.cfg.enable_weak_match_penalty),
         token_vocab=vocab,
-        expanded_query=expanded_query,
-        phrase_bonus=float(ctx.cfg.phrase_bonus),
         lexical_index=lexical_all,
-        lexical_positions=positions,
-    )
-
-    def rank_group(indices: list[int]):
-        return reorder_picked_with_simi_preference(
-            [int(i) for i in indices],
-            docs,
-            scores,
-            eps=float(ctx.cfg.simi_pref_eps),
-        )
-
-    cross_floor = (
-        float(ctx.cfg.sim_floor_pure_cross)
-        if kind == "archetype"
-        else FIELD_CROSS_FLOOR
-    )
-    pure_floors = pure_floor_by_doc_lang(
-        docs,
-        query=query,
-        expanded_query=expanded_query,
-        same_floor=float(ctx.cfg.sim_floor_pure),
-        cross_floor=cross_floor,
-    )
-    top_local, _selection = select_indices_by_relevance(
-        scores,
-        similarities,
-        bonus,
         strictness=float(ctx.cfg.auto_strictness),
-        max_k=int(ctx.cfg.max_results),
+        max_results=int(ctx.cfg.max_results),
         min_k=3 if kind == "archetype" else 5,
-        sources=[str(d.get("source") or "local") for d in docs],
         sim_floor=float(ctx.cfg.sim_floor),
         sim_floor_pure=float(ctx.cfg.sim_floor_pure),
-        sim_floor_pure_by_idx=pure_floors,
+        cross_floor=(
+            float(ctx.cfg.sim_floor_pure_cross)
+            if kind == "archetype"
+            else FIELD_CROSS_FLOOR
+        ),
+        simi_pref_eps=float(ctx.cfg.simi_pref_eps),
         extend_k=0,
-        rank_within_group=rank_group,
-        strong_lex_min=_STRONG_LEX_MIN,
-        strong_lex_sim_floor=_STRONG_LEX_SIM_FLOOR,
+        group_key=group_key,
+        all_docs=docs_all,
+        positions=positions,
+        strong_lex_min=STRONG_LEX_MIN,
+        strong_lex_sim_floor=STRONG_LEX_SIM_FLOOR,
     )
-    if kind == "archetype":
-        groups = _group_result_indices(top_local, docs, _archetype_version_key)
-        ids = [archetype_id(docs[group[0]]) for group in groups]
-    else:
-        ids = [field_id(docs[i]) for i in top_local]
 
-    result: list[str] = []
+    if kind == "archetype":
+        ids = [archetype_id(docs_all[group[0]]) for group in result.result_groups]
+    else:
+        ids = [field_id(docs_all[i]) for i in result.top_indices]
+
+    result_ids: list[str] = []
     seen: set[str] = set()
     for value in ids:
         key = norm_id(value)
         if key not in seen:
             seen.add(key)
-            result.append(value)
-    return result
+            result_ids.append(value)
+    return result_ids
 
 
 def evaluate_result(result_ids: list[str], spec: dict, *, top_n: int = TOP_N) -> dict:
