@@ -8,13 +8,15 @@ import sys
 
 import numpy as np
 
+from adl_smart_search import llm_providers
 from adl_smart_search.config import DEFAULT_AUTO_STRICTNESS
 
 logger = logging.getLogger(__name__)
 
 LLM_SETTINGS_FILENAME = "llm.json"
 # Секреты не сохраняем в llm.json: они живут в .env / окружении.
-LLM_SECRET_KEYS = {"api_key", "openai_api_key", "gigachat_credentials"}
+# Список секретных полей задаётся в реестре провайдеров.
+LLM_SECRET_KEYS = set(llm_providers.SECRET_FIELDS)
 
 # Файлы старой схемы «базовый config/ + пользовательские overrides».
 # Больше не читаются и не создаются; при старте удаляем, чтобы не путали.

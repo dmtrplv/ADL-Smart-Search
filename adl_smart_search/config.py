@@ -1,6 +1,8 @@
 import os
 from dataclasses import dataclass
 
+from adl_smart_search.llm_providers import FALLBACK_CHAT_PROVIDER
+
 DEFAULT_AUTO_STRICTNESS = 0.6
 DEFAULT_CORP_CATALOG_PATH = "./config/corp_catalog.json"
 LEGACY_CORP_CATALOG_PATH = "./corp_catalog.json"
@@ -80,7 +82,7 @@ class AppConfig:
     # МЭШ.ИИ.Хаб (corp_async) — резервный вариант, если в llm.json нет chat_provider.
     api_kind: str = ""  # активный провайдер текущей сессии: gigachat | corp_async
     # Провайдер по умолчанию для новых сессий (config/llm.json: chat_provider).
-    chat_provider: str = "openai_compatible"
+    chat_provider: str = FALLBACK_CHAT_PROVIDER
     corp_provider: str = ""
     corp_model_kwargs_json: str = ""
     corp_poll_timeout_s: int = 180

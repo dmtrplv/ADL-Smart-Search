@@ -6,6 +6,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Optional
 
+from .llm_providers import (
+    BUILD_DEFAULT_API_KIND,
+    CORP_API_KIND,
+    GIGACHAT_PROVIDER_ID,
+    OPENAI_PROVIDER_ID,
+    resolve_provider_id,
+)
 from .prompts import PromptConfigError
 
 logger = logging.getLogger(__name__)
@@ -1047,8 +1054,9 @@ def build_provider(
             )
         )
     if mode in ("api", "openai"):
-        kind = (api_kind or "gigachat").strip().lower()
-        if kind in ("openai", "openai_compatible", "compatible"):
+        raw_kind = (api_kind or BUILD_DEFAULT_API_KIND).strip().lower()
+        kind = resolve_provider_id(raw_kind)
+        if kind == OPENAI_PROVIDER_ID:
             if not openai_base_url or not openai_api_key or not openai_model:
                 raise ValueError(
                     "OpenAI-совместимый API требует openai_base_url, openai_api_key и openai_model"
@@ -1060,7 +1068,7 @@ def build_provider(
                     model=openai_model,
                 )
             )
-        if kind in ("corp_async", "corporate_async", "async"):
+        if kind == CORP_API_KIND:
             if not api_base_url or not api_key or not api_model or not (corp_provider or "").strip():
                 raise ValueError("Corporate async API требует api_base_url, api_key, api_model и provider")
             return CorporateAsyncProvider(
@@ -1074,7 +1082,7 @@ def build_provider(
                     poll_interval_s=float(corp_poll_interval_s or 1.0),
                 )
             )
-        if kind in ("gigachat", "giga"):
+        if kind == GIGACHAT_PROVIDER_ID:
             if not (gigachat_credentials or "").strip() or not (gigachat_model or "").strip():
                 raise ValueError("GigaChat требует credentials и model")
             return GigaChatProvider(
@@ -1090,6 +1098,6 @@ def build_provider(
                     max_tokens=int(gigachat_max_tokens or 4096),
                 )
             )
-        raise ValueError(f"Неизвестный API kind: {kind}")
+        raise ValueError(f"Неизвестный API kind: {raw_kind}")
     raise ValueError(f"Неизвестный режим LLM: {mode}")
 

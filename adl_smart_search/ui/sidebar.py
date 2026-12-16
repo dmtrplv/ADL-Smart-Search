@@ -20,6 +20,13 @@ from adl_smart_search.index_files import (
     index_kind_files_exist,
     source_index_dir,
 )
+from adl_smart_search.llm_providers import (
+    GIGACHAT_PROVIDER_ID,
+    GIGACHAT_SCOPE_OPTIONS,
+    OPENAI_PROVIDER_ID,
+    PROVIDER_SPECS,
+    get_provider_spec,
+)
 from adl_smart_search.prompts import (
     PROMPT_LABELS,
     PROMPT_PART_KEYS,
@@ -464,7 +471,7 @@ def _render_gigachat_settings(cfg: AppConfig):
         autocomplete="off",
         help="Долгоживущий ключ из личного кабинета GigaChat API.",
     )
-    scope_options = ["GIGACHAT_API_PERS", "GIGACHAT_API_B2B", "GIGACHAT_API_CORP"]
+    scope_options = list(GIGACHAT_SCOPE_OPTIONS)
     saved_scope = st.session_state.get("gigachat_scope", cfg.gigachat_scope) or scope_options[0]
     scope = st.selectbox(
         "GigaChat scope",
@@ -848,6 +855,10 @@ def _render_api_base_key_model(
     Возвращает dict с api_base_url, api_key, api_model, corp_provider,
     openai_base_url, openai_api_key, openai_model.
     """
+    provider = get_provider_spec(kind)
+    ui_kind = provider.ui_kind if provider is not None else kind
+    provider_label = provider.label if provider is not None else "ИИ Соцблока"
+
     out = {
         "api_base_url": st.session_state.get("api_base_url", ""),
         "api_key": st.session_state.get("api_key", ""),
@@ -862,16 +873,16 @@ def _render_api_base_key_model(
         "openai_aux_model": st.session_state.get("openai_aux_model", ""),
     }
 
-    if kind == "openai_compatible":
+    if ui_kind == OPENAI_PROVIDER_ID:
         out["openai_base_url"] = st.text_input(
-            "Base URL (ИИ Соцблока)",
+            f"Base URL ({provider_label})",
             value=st.session_state.get("openai_base_url", ""),
             help="Напр.: https://ai.mos.social/api — к нему добавляется /chat/completions.",
             key="openai_base_url",
             autocomplete="openai_base_url",
         )
         out["openai_api_key"] = st.text_input(
-            "API key (ИИ Соцблока)",
+            f"API key ({provider_label})",
             value=st.session_state.get("openai_api_key", ""),
             type="password",
             help="Храните в .env (`OPENAI_API_KEY`); поле — только для текущей сессии.",
@@ -879,7 +890,7 @@ def _render_api_base_key_model(
             autocomplete="off",
         )
         out["openai_model"] = st.text_input(
-            "Модель (ИИ Соцблока)",
+            f"Модель ({provider_label})",
             value=st.session_state.get("openai_model", ""),
             help="ID модели, напр. Qwen4.",
             key="openai_model",
@@ -887,7 +898,7 @@ def _render_api_base_key_model(
         )
         if bool(st.session_state.get("llm_aux_model_enabled", False)):
             out["openai_aux_model"] = st.text_input(
-                "Модель перевода/расширения (ИИ Соцблока)",
+                f"Модель перевода/расширения ({provider_label})",
                 value=(
                     st.session_state.get("openai_aux_model", "")
                     or st.session_state.get("openai_model", "")
@@ -1977,59 +1988,71 @@ def render_dev_settings(
                 corp_provider = st.session_state.get("corp_provider", "") or ""
             else:
                 # API mode: настройки всех провайдеров редактируются всегда,
-                # активного выбирает радиокнопка в чате.
-                st.markdown("**ИИ Соцблока**")
-                openai_fields = _render_api_base_key_model(
-                    cfg, catalog, provider_options, kind="openai_compatible"
-                )
-                st.markdown("**МЭШ.ИИ.Хаб**")
-                corp_fields = _render_api_base_key_model(
-                    cfg, catalog, provider_options, kind="corp_async"
-                )
-                corp_model_kwargs_json = corp_fields.get(
-                    "corp_model_kwargs_json", corp_model_kwargs_json
-                )
-                corp_gen.update(
-                    {key: corp_fields[key] for key in corp_gen if key in corp_fields}
-                )
-                corp_aux_gen.update(
-                    {key: corp_fields[key] for key in corp_aux_gen if key in corp_fields}
-                )
-                cpt1, cpt2 = st.columns([1, 1])
-                with cpt1:
-                    corp_poll_timeout_s = st.number_input(
-                        "poll timeout (s)",
-                        min_value=10,
-                        max_value=600,
-                        value=int(
-                            st.session_state.get("corp_poll_timeout_s", cfg.corp_poll_timeout_s)
-                        ),
-                        key="corp_poll_timeout_s",
-                    )
-                with cpt2:
-                    corp_poll_interval_s = st.number_input(
-                        "poll interval (s)",
-                        min_value=0.2,
-                        max_value=10.0,
-                        value=float(
-                            st.session_state.get("corp_poll_interval_s", cfg.corp_poll_interval_s)
-                        ),
-                        key="corp_poll_interval_s",
-                    )
-
-                st.markdown("**ГигаЧат**")
-                gc = _render_gigachat_settings(cfg)
-                gigachat_credentials = gc["gigachat_credentials"]
-                gigachat_scope = gc["gigachat_scope"]
-                gigachat_model = gc["gigachat_model"]
-                gigachat_base_url = gc["gigachat_base_url"]
-                gigachat_ca_bundle_file = gc["gigachat_ca_bundle_file"]
-                gigachat_verify_ssl_certs = gc["gigachat_verify_ssl_certs"]
-                gigachat_timeout_s = gc["gigachat_timeout_s"]
-                gigachat_temperature = gc["gigachat_temperature"]
-                gigachat_max_tokens = gc["gigachat_max_tokens"]
-                gigachat_context_window = gc["gigachat_context_window"]
-                gigachat_aux_model = gc["gigachat_aux_model"]
+                # активного выбирает радиокнопка в чате. Состав и подписи — из реестра.
+                openai_fields: dict = {}
+                corp_fields: dict = {}
+                gc: dict = {}
+                for provider in PROVIDER_SPECS:
+                    st.markdown(f"**{provider.label}**")
+                    if provider.ui_kind == OPENAI_PROVIDER_ID:
+                        openai_fields = _render_api_base_key_model(
+                            cfg, catalog, provider_options, kind=provider.id
+                        )
+                    elif provider.ui_kind == CORP_API_KIND:
+                        corp_fields = _render_api_base_key_model(
+                            cfg, catalog, provider_options, kind=provider.id
+                        )
+                        corp_model_kwargs_json = corp_fields.get(
+                            "corp_model_kwargs_json", corp_model_kwargs_json
+                        )
+                        corp_gen.update(
+                            {key: corp_fields[key] for key in corp_gen if key in corp_fields}
+                        )
+                        corp_aux_gen.update(
+                            {key: corp_fields[key] for key in corp_aux_gen if key in corp_fields}
+                        )
+                        cpt1, cpt2 = st.columns([1, 1])
+                        with cpt1:
+                            corp_poll_timeout_s = st.number_input(
+                                "poll timeout (s)",
+                                min_value=10,
+                                max_value=600,
+                                value=int(
+                                    st.session_state.get(
+                                        "corp_poll_timeout_s", cfg.corp_poll_timeout_s
+                                    )
+                                ),
+                                key="corp_poll_timeout_s",
+                            )
+                        with cpt2:
+                            corp_poll_interval_s = st.number_input(
+                                "poll interval (s)",
+                                min_value=0.2,
+                                max_value=10.0,
+                                value=float(
+                                    st.session_state.get(
+                                        "corp_poll_interval_s", cfg.corp_poll_interval_s
+                                    )
+                                ),
+                                key="corp_poll_interval_s",
+                            )
+                    elif provider.ui_kind == GIGACHAT_PROVIDER_ID:
+                        gc = _render_gigachat_settings(cfg)
+                        gigachat_credentials = gc["gigachat_credentials"]
+                        gigachat_scope = gc["gigachat_scope"]
+                        gigachat_model = gc["gigachat_model"]
+                        gigachat_base_url = gc["gigachat_base_url"]
+                        gigachat_ca_bundle_file = gc["gigachat_ca_bundle_file"]
+                        gigachat_verify_ssl_certs = gc["gigachat_verify_ssl_certs"]
+                        gigachat_timeout_s = gc["gigachat_timeout_s"]
+                        gigachat_temperature = gc["gigachat_temperature"]
+                        gigachat_max_tokens = gc["gigachat_max_tokens"]
+                        gigachat_context_window = gc["gigachat_context_window"]
+                        gigachat_aux_model = gc["gigachat_aux_model"]
+                    else:
+                        raise ValueError(
+                            f"Нет UI-рендерера для провайдера: {provider.id}"
+                        )
 
                 api_fields = {**corp_fields, **openai_fields}
                 api_base_url = api_fields["api_base_url"]
