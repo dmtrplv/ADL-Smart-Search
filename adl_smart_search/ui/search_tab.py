@@ -11,6 +11,7 @@ import json
 import logging
 import os
 import re
+import time
 import unicodedata
 import uuid
 from dataclasses import dataclass
@@ -18,7 +19,8 @@ from typing import Any, Callable
 
 import streamlit as st
 
-from adl_smart_search import search_service
+from adl_smart_search import search_history, search_service
+from adl_smart_search.index_cache import index_signature
 from adl_smart_search.index_store import ensure_embedding_dim_compatible
 from adl_smart_search.llm import LLMError
 from adl_smart_search.query_expand import (
@@ -974,6 +976,15 @@ def _remember_query(prefix: str, query: str) -> None:
     st.session_state[key] = _history_with_query(st.session_state.get(key) or [], query)
 
 
+def _search_history_key(prefix: str) -> str:
+    return f"{prefix}_search_history"
+
+
+def _current_index_fingerprint(ctx: TabContext):
+    """Отпечаток текущих файлов индексов — для проверки актуальности снимков."""
+    return index_signature(list(getattr(ctx, "sources", None) or []))
+
+
 def _expand_base_vocab() -> set[str]:
     """Словарь токенов обоих индексов: архетипы + поля."""
     vocab: set[str] = set()
@@ -1029,9 +1040,13 @@ def render_search_tab(ctx: TabContext, spec: SearchTabSpec, docs, vectors) -> No
     # Текст запроса храним отдельно: состояние виджета в форме очищается,
     # когда вкладка не рендерится (переключение на «Поля» и обратно).
     st.session_state.setdefault(f"{prefix}_query_saved", "")
+    st.session_state.setdefault(_search_history_key(prefix), [])
+    st.session_state.setdefault(f"{prefix}_history_notice", "")
 
     enabled_sources = [s for s in (ctx.sources or []) if s.enabled]
     show_source_picker = len(enabled_sources) > 1
+    source_modes = [s.name for s in enabled_sources] + ["__all__"]
+    current_index_fingerprint = _current_index_fingerprint(ctx)
     source_mode = None
 
     def _mode_label(mode: str) -> str:
@@ -1072,7 +1087,7 @@ def render_search_tab(ctx: TabContext, spec: SearchTabSpec, docs, vectors) -> No
         translation_slot = st.empty()
 
         if show_source_picker:
-            modes = [s.name for s in enabled_sources] + ["__all__"]
+            modes = source_modes
             radio_key = f"{prefix}_source_mode"
             saved_mode_key = f"{prefix}_source_mode_saved"
             saved_mode = st.session_state.get(saved_mode_key) or modes[0]
@@ -1472,6 +1487,112 @@ def render_search_tab(ctx: TabContext, spec: SearchTabSpec, docs, vectors) -> No
             st.session_state[f"{prefix}_searched"] = True
 
         st.session_state["last_query"] = query
+        snapshot = search_history.make_snapshot(
+            prefix,
+            st.session_state,
+            query=query,
+            source_mode=source_mode,
+            filter_selection=filter_selection,
+            index_fingerprint=current_index_fingerprint,
+        )
+        st.session_state[_search_history_key(prefix)] = (
+            search_history.append_snapshot(
+                st.session_state.get(_search_history_key(prefix)) or [],
+                snapshot,
+            )
+        )
+        st.session_state[f"{prefix}_history_notice"] = ""
+
+    history_key = _search_history_key(prefix)
+
+    def _clear_search_history() -> None:
+        st.session_state[history_key] = []
+        st.session_state[f"{prefix}_history_notice"] = ""
+
+    def _restore_search_history(entry_id: str) -> None:
+        entries = st.session_state.get(history_key) or []
+        entry = next(
+            (item for item in entries if item.get("id") == entry_id),
+            None,
+        )
+        if entry is None:
+            return
+        search_history.restore_form_state(
+            prefix,
+            st.session_state,
+            entry,
+            filter_key=spec.filter_key,
+            filter_options=list(spec.filter_options),
+            source_modes=source_modes,
+            show_source_picker=show_source_picker,
+        )
+        search_history.reset_selection_state(prefix, st.session_state)
+        docs_count = len(docs) if docs is not None else 0
+        index_ok = search_history.snapshot_matches_index(
+            entry, _current_index_fingerprint(ctx)
+        )
+        if not index_ok or not search_history.snapshot_fits_docs(entry, docs_count):
+            search_history.clear_result_state(prefix, st.session_state)
+            st.session_state[f"{prefix}_history_notice"] = (
+                "Индексы изменились — сохранённые результаты недоступны. "
+                "Параметры поиска заполнены, нажмите «Искать», чтобы выполнить поиск заново."
+            )
+            return
+        search_history.restore_result_state(prefix, st.session_state, entry)
+        st.session_state[f"{prefix}_history_notice"] = ""
+        st.session_state["last_query"] = str(entry.get("query") or "")
+
+    history_entries = list(st.session_state.get(history_key) or [])
+    history_notice = str(st.session_state.get(f"{prefix}_history_notice") or "")
+    if history_notice:
+        st.warning(history_notice)
+    with st.expander(f"История поисков ({len(history_entries)})", expanded=False):
+        if not history_entries:
+            st.caption(
+                "Здесь появятся последние 10 поисков этой вкладки за текущую сессию."
+            )
+        else:
+            for entry in history_entries:
+                raw_query = str(entry.get("query") or "").strip()
+                short_query = (
+                    raw_query if len(raw_query) <= 80 else raw_query[:79] + "…"
+                )
+                try:
+                    time_label = time.strftime(
+                        "%H:%M:%S", time.localtime(float(entry.get("created_at")))
+                    )
+                except (TypeError, ValueError, OSError):
+                    time_label = ""
+                result_groups = (entry.get("result") or {}).get("result_groups") or []
+                source_value = entry.get("source_mode")
+                source_label = (
+                    "все источники"
+                    if source_value in (None, "", "__all__")
+                    else str(source_value)
+                )
+                filter_values = [
+                    str(x) for x in (entry.get("filter_selection") or [])
+                ]
+                filter_label = ", ".join(filter_values) if filter_values else "все"
+                help_text = (
+                    f"Источники: {source_label}; фильтр: {filter_label}; "
+                    f"результатов: {len(result_groups)}"
+                )
+                label = f"{short_query} · {time_label}" if time_label else short_query
+                st.button(
+                    label,
+                    key=f"{prefix}_history_entry_{entry.get('id')}",
+                    help=help_text,
+                    use_container_width=True,
+                    on_click=_restore_search_history,
+                    args=(entry.get("id"),),
+                )
+            st.button(
+                "Очистить историю",
+                key=f"{prefix}_history_clear",
+                use_container_width=True,
+                on_click=_clear_search_history,
+            )
 
     translation_note = st.session_state.get(f"{prefix}_translation_note") or ""
     translation_q = (st.session_state.get(f"{prefix}_query_en_used") or "").strip()
@@ -1601,11 +1722,20 @@ def render_search_tab(ctx: TabContext, spec: SearchTabSpec, docs, vectors) -> No
             # "Выбрать все" для текущей выдачи: один ключ на группу результатов.
             if spec.group_key is not None:
                 pick_keys = [
-                    _group_pick_key(prefix, docs, group) for group in visible_groups
+                    search_history.pick_widget_key(
+                        prefix,
+                        _group_pick_key(prefix, docs, group),
+                        st.session_state,
+                    )
+                    for group in visible_groups
                 ]
             else:
                 pick_keys = [
-                    spec.make_pick_key(docs[group[0]], group[0])
+                    search_history.pick_widget_key(
+                        prefix,
+                        spec.make_pick_key(docs[group[0]], group[0]),
+                        st.session_state,
+                    )
                     for group in visible_groups
                 ]
             st.session_state[f"{prefix}_pick_keys"] = pick_keys
