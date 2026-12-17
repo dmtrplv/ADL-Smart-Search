@@ -2,7 +2,7 @@ from streamlit.testing.v1 import AppTest
 
 GENERATION_APP = """
 from adl_smart_search.config import AppConfig
-from adl_smart_search.ui.sidebar import _render_corp_generation_settings
+from adl_smart_search.ui.sidebar_llm import _render_corp_generation_settings
 
 _render_corp_generation_settings(
     AppConfig(adl_dir="."),
