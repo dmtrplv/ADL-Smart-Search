@@ -8,7 +8,7 @@ import sys
 
 import numpy as np
 
-from adl_smart_search import llm_providers
+from adl_smart_search import llm_providers, llm_settings
 from adl_smart_search.config import DEFAULT_AUTO_STRICTNESS
 
 logger = logging.getLogger(__name__)
@@ -55,84 +55,9 @@ SEARCH_SETTINGS_TYPES: dict[str, type] = {
     "sim_floor_pure": float,
 }
 
-# Параметры LLM, которые сохраняются в llm.json из dev-панели.
-LLM_SETTINGS_TYPES: dict[str, type] = {
-    "llm_mode": str,
-    "ollama_model": str,
-    "ollama_base_url": str,
-    "ollama_use_temperature": bool,
-    "ollama_temperature": float,
-    "ollama_use_top_p": bool,
-    "ollama_top_p": float,
-    "ollama_use_repeat_penalty": bool,
-    "ollama_repeat_penalty": float,
-    "ollama_use_num_predict": bool,
-    "ollama_num_predict": int,
-    "chat_provider": str,
-    "api_base_url": str,
-    "api_model": str,
-    "openai_base_url": str,
-    "openai_model": str,
-    "corp_provider": str,
-    "corp_model_kwargs_json": str,
-    "corp_poll_timeout_s": int,
-    "corp_poll_interval_s": float,
-    "corp_use_temperature": bool,
-    "corp_temperature": float,
-    "corp_use_max_tokens": bool,
-    "corp_max_tokens": int,
-    "corp_use_top_p": bool,
-    "corp_top_p": float,
-    "corp_use_top_k": bool,
-    "corp_top_k": int,
-    "corp_use_enable_thinking": bool,
-    "corp_enable_thinking": bool,
-    "corp_use_presence_penalty": bool,
-    "corp_presence_penalty": float,
-    "corp_use_repetition_penalty": bool,
-    "corp_repetition_penalty": float,
-    "corp_aux_use_temperature": bool,
-    "corp_aux_temperature": float,
-    "corp_aux_use_max_tokens": bool,
-    "corp_aux_max_tokens": int,
-    "corp_aux_use_top_p": bool,
-    "corp_aux_top_p": float,
-    "corp_aux_use_top_k": bool,
-    "corp_aux_top_k": int,
-    "corp_aux_use_enable_thinking": bool,
-    "corp_aux_enable_thinking": bool,
-    "corp_aux_use_presence_penalty": bool,
-    "corp_aux_presence_penalty": float,
-    "corp_aux_use_repetition_penalty": bool,
-    "corp_aux_repetition_penalty": float,
-    "gigachat_scope": str,
-    "gigachat_model": str,
-    "gigachat_base_url": str,
-    "gigachat_ca_bundle_file": str,
-    "gigachat_verify_ssl_certs": bool,
-    "gigachat_timeout_s": float,
-    "gigachat_temperature": float,
-    "gigachat_max_tokens": int,
-    "gigachat_context_window": int,
-    # Отдельная модель для перевода и расширения запроса (dev).
-    "llm_aux_model_enabled": bool,
-    "ollama_aux_model": str,
-    "api_aux_model": str,
-    "openai_aux_model": str,
-    "corp_aux_provider": str,
-    "corp_aux_model_kwargs_json": str,
-    "gigachat_aux_model": str,
-    # Бюджет ADL-контекста для ИИ — часть настроек LLM.
-    "context_tokens_archetypes": int,
-    "context_tokens_fields": int,
-}
-
-# Только UI-состояние каталога моделей (в cfg таких полей нет).
-LLM_UI_DEFAULTS = {
-    "corp_model_name": "(вручную)",
-    "corp_aux_model_name": "(вручную)",
-    "corp_context_window": 8192,
-}
+# Параметры LLM и UI-дефолты — из единого реестра llm_settings.
+LLM_SETTINGS_TYPES: dict[str, type] = llm_settings.LLM_SETTINGS_TYPES
+LLM_UI_DEFAULTS: dict = llm_settings.LLM_UI_DEFAULTS
 
 # Бюджет ADL-контекста: значения читаются вкладками из session_state и
 # сохраняются в llm.json по кнопке «Сохранить» в блоке «LLM».

@@ -14,6 +14,7 @@ from adl_smart_search.llm_providers import (
     PROVIDER_SPECS,
     get_provider_spec,
 )
+from adl_smart_search.llm_settings import CORP_GENERATION_FIELDS, LLM_SETTINGS_BY_KEY
 from adl_smart_search.ui.llm_provider import (
     CHAT_PROVIDER_LABELS,
     CHAT_PROVIDER_OPTIONS,
@@ -142,39 +143,12 @@ def _render_gigachat_settings(cfg: AppConfig):
     }
 
 
-CORP_GEN_KEYS = (
-    "corp_use_temperature",
-    "corp_temperature",
-    "corp_use_max_tokens",
-    "corp_max_tokens",
-    "corp_use_top_p",
-    "corp_top_p",
-    "corp_use_top_k",
-    "corp_top_k",
-    "corp_use_enable_thinking",
-    "corp_enable_thinking",
-    "corp_use_presence_penalty",
-    "corp_presence_penalty",
-    "corp_use_repetition_penalty",
-    "corp_repetition_penalty",
-)
-CORP_AUX_GEN_KEYS = tuple(f"corp_aux_{key[len('corp_'):]}" for key in CORP_GEN_KEYS)
-
-
 def _corp_generation_defaults(cfg: AppConfig, prefix: str) -> dict:
-    defaults = {
-        "temperature": 0.2,
-        "max_tokens": 8192,
-        "top_p": 0.9,
-        "top_k": 40,
-        "enable_thinking": False,
-        "presence_penalty": 0.0,
-        "repetition_penalty": 1.0,
-    }
     out: dict = {}
-    for name, default in defaults.items():
+    for name in CORP_GENERATION_FIELDS:
         use_key = f"{prefix}_use_{name}"
         val_key = f"{prefix}_{name}"
+        default = LLM_SETTINGS_BY_KEY[val_key].default
         out[use_key] = bool(st.session_state.get(use_key, getattr(cfg, use_key, False)))
         fallback = getattr(cfg, val_key, default)
         value = st.session_state.get(val_key, fallback)

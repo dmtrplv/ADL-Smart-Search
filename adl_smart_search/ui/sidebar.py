@@ -521,7 +521,7 @@ def _state_from_config(cfg: AppConfig, settings: dict) -> SidebarState:
 
 
 _BLOCK_INDEX_KEYS = ("adl_dir", "ckm_adl_dir")
-_LLM_UI_KEYS = ("corp_model_name", "corp_aux_model_name", "corp_context_window")
+_LLM_UI_KEYS = tuple(LLM_UI_DEFAULTS)
 _PROMPT_SESSION_KEYS = (
     "system_prompt",
     *(f"prompt_{key}" for key in PROMPT_PART_KEYS),

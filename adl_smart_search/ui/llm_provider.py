@@ -16,7 +16,7 @@ from adl_smart_search.corp_catalog import (
 )
 from adl_smart_search.embedder import get_default_embedder
 from adl_smart_search.llm import build_provider
-from adl_smart_search.ui.settings import LLM_UI_DEFAULTS
+from adl_smart_search.llm_settings import build_llm_session_defaults
 
 # Реестр провайдеров живёт в adl_smart_search.llm_providers; здесь — реэкспорт
 # и UI-обёртки, чтобы существующие импорты продолжали работать.
@@ -154,104 +154,7 @@ def init_llm_session_defaults(cfg, persisted: dict | None = None) -> None:
     default_provider = resolve_chat_provider(
         getattr(cfg, "chat_provider", "") or ""
     )
-    llm_defaults = {
-        # LLM mode: по умолчанию API (Оллама доступна только в dev-режиме через radio).
-        "llm_mode": (getattr(cfg, "llm_mode", "") or "api"),
-        "ollama_model": (cfg.ollama_model or ""),
-        "ollama_base_url": getattr(cfg, "ollama_base_url", "") or "",
-        "ollama_use_temperature": bool(getattr(cfg, "ollama_use_temperature", False)),
-        "ollama_temperature": float(getattr(cfg, "ollama_temperature", cfg.ollama_temperature)),
-        "ollama_use_top_p": bool(getattr(cfg, "ollama_use_top_p", False)),
-        "ollama_top_p": float(getattr(cfg, "ollama_top_p", cfg.ollama_top_p)),
-        "ollama_use_repeat_penalty": bool(getattr(cfg, "ollama_use_repeat_penalty", False)),
-        "ollama_repeat_penalty": float(getattr(cfg, "ollama_repeat_penalty", cfg.ollama_repeat_penalty)),
-        "ollama_use_num_predict": bool(getattr(cfg, "ollama_use_num_predict", False)),
-        "ollama_num_predict": int(getattr(cfg, "ollama_num_predict", cfg.ollama_num_predict)),
-        # API. Провайдер по умолчанию — config/llm.json: chat_provider;
-        # радиокнопка в чате меняет только текущую сессию.
-        "api_kind": default_provider,
-        "chat_provider": default_provider,
-        "chat_provider_saved": default_provider,
-        "chat_provider_choice": default_provider,
-        "api_base_url": (cfg.api_base_url or ""),
-        "api_key": (cfg.api_key or ""),
-        "api_model": (cfg.api_model or ""),
-        # OpenAI-совместимый API — отдельные настройки (без данных МЭШ)
-        "openai_base_url": getattr(cfg, "openai_base_url", "") or "",
-        "openai_api_key": getattr(cfg, "openai_api_key", "") or "",
-        "openai_model": getattr(cfg, "openai_model", "") or "",
-        # GigaChat
-        "gigachat_credentials": getattr(cfg, "gigachat_credentials", "") or "",
-        "gigachat_scope": getattr(cfg, "gigachat_scope", "GIGACHAT_API_PERS") or "GIGACHAT_API_PERS",
-        "gigachat_model": getattr(cfg, "gigachat_model", "GigaChat-2") or "GigaChat-2",
-        "gigachat_base_url": getattr(cfg, "gigachat_base_url", "") or "",
-        "gigachat_ca_bundle_file": getattr(cfg, "gigachat_ca_bundle_file", "") or "",
-        "gigachat_verify_ssl_certs": bool(getattr(cfg, "gigachat_verify_ssl_certs", True)),
-        "gigachat_timeout_s": float(getattr(cfg, "gigachat_timeout_s", 120.0) or 120.0),
-        "gigachat_temperature": float(getattr(cfg, "gigachat_temperature", 0.2) or 0.2),
-        "gigachat_max_tokens": int(getattr(cfg, "gigachat_max_tokens", 4096) or 4096),
-        "gigachat_context_window": int(getattr(cfg, "gigachat_context_window", 32000) or 32000),
-        # corp_async extras
-        "corp_model_name": str(persisted.get("corp_model_name") or LLM_UI_DEFAULTS["corp_model_name"]),
-        "corp_aux_model_name": str(
-            persisted.get("corp_aux_model_name") or LLM_UI_DEFAULTS["corp_aux_model_name"]
-        ),
-        # провайдер по умолчанию убираем: пользователь выбирает модель или провайдера явно
-        "corp_provider": getattr(cfg, "corp_provider", "") or "",
-        "corp_use_temperature": bool(getattr(cfg, "corp_use_temperature", False)),
-        "corp_temperature": float(getattr(cfg, "corp_temperature", cfg.corp_temperature)),
-        "corp_use_max_tokens": bool(getattr(cfg, "corp_use_max_tokens", False)),
-        "corp_max_tokens": int(getattr(cfg, "corp_max_tokens", cfg.corp_max_tokens)),
-        "corp_use_top_p": bool(getattr(cfg, "corp_use_top_p", False)),
-        "corp_top_p": float(getattr(cfg, "corp_top_p", cfg.corp_top_p)),
-        "corp_use_top_k": bool(getattr(cfg, "corp_use_top_k", False)),
-        "corp_top_k": int(getattr(cfg, "corp_top_k", cfg.corp_top_k)),
-        "corp_use_enable_thinking": bool(getattr(cfg, "corp_use_enable_thinking", False)),
-        "corp_enable_thinking": bool(getattr(cfg, "corp_enable_thinking", cfg.corp_enable_thinking)),
-        "corp_use_presence_penalty": bool(getattr(cfg, "corp_use_presence_penalty", False)),
-        "corp_presence_penalty": float(
-            getattr(cfg, "corp_presence_penalty", cfg.corp_presence_penalty)
-        ),
-        "corp_use_repetition_penalty": bool(getattr(cfg, "corp_use_repetition_penalty", False)),
-        "corp_repetition_penalty": float(
-            getattr(cfg, "corp_repetition_penalty", cfg.corp_repetition_penalty)
-        ),
-        "corp_aux_use_temperature": bool(getattr(cfg, "corp_aux_use_temperature", False)),
-        "corp_aux_temperature": float(getattr(cfg, "corp_aux_temperature", 0.2)),
-        "corp_aux_use_max_tokens": bool(getattr(cfg, "corp_aux_use_max_tokens", False)),
-        "corp_aux_max_tokens": int(getattr(cfg, "corp_aux_max_tokens", 8192)),
-        "corp_aux_use_top_p": bool(getattr(cfg, "corp_aux_use_top_p", False)),
-        "corp_aux_top_p": float(getattr(cfg, "corp_aux_top_p", 0.9)),
-        "corp_aux_use_top_k": bool(getattr(cfg, "corp_aux_use_top_k", False)),
-        "corp_aux_top_k": int(getattr(cfg, "corp_aux_top_k", 40)),
-        "corp_aux_use_enable_thinking": bool(getattr(cfg, "corp_aux_use_enable_thinking", False)),
-        "corp_aux_enable_thinking": bool(getattr(cfg, "corp_aux_enable_thinking", False)),
-        "corp_aux_use_presence_penalty": bool(
-            getattr(cfg, "corp_aux_use_presence_penalty", False)
-        ),
-        "corp_aux_presence_penalty": float(getattr(cfg, "corp_aux_presence_penalty", 0.0)),
-        "corp_aux_use_repetition_penalty": bool(
-            getattr(cfg, "corp_aux_use_repetition_penalty", False)
-        ),
-        "corp_aux_repetition_penalty": float(
-            getattr(cfg, "corp_aux_repetition_penalty", 1.0)
-        ),
-        "corp_poll_timeout_s": int(getattr(cfg, "corp_poll_timeout_s", cfg.corp_poll_timeout_s)),
-        "corp_poll_interval_s": float(getattr(cfg, "corp_poll_interval_s", cfg.corp_poll_interval_s)),
-        "corp_model_kwargs_json": getattr(cfg, "corp_model_kwargs_json", "") or "{}",
-        # Отдельная модель для перевода и расширения (dev). Внутри corp_async
-        # провайдер можно не совпадать с основной моделью (aiedu-v2 ↔ mosgpt).
-        "llm_aux_model_enabled": bool(getattr(cfg, "llm_aux_model_enabled", False)),
-        "ollama_aux_model": getattr(cfg, "ollama_aux_model", "") or "",
-        "api_aux_model": getattr(cfg, "api_aux_model", "") or "",
-        "openai_aux_model": getattr(cfg, "openai_aux_model", "") or "",
-        "corp_aux_provider": getattr(cfg, "corp_aux_provider", "") or "",
-        "corp_aux_model_kwargs_json": getattr(cfg, "corp_aux_model_kwargs_json", "") or "",
-        "gigachat_aux_model": getattr(cfg, "gigachat_aux_model", "") or "",
-        # context_window (tokens) текущей модели из каталога; дефолт — 8k (conservative).
-        "corp_context_window": int(persisted.get("corp_context_window") or 0)
-        or LLM_UI_DEFAULTS["corp_context_window"],
-    }
+    llm_defaults = build_llm_session_defaults(cfg, persisted)
     for k, v in llm_defaults.items():
         if k not in st.session_state:
             st.session_state[k] = v
