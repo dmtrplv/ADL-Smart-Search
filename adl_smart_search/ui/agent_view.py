@@ -31,6 +31,7 @@ from adl_smart_search.ui.tab_fields import (
     _archetype_lookup,
     _field_block_span,
 )
+from adl_smart_search.ui.warmup import render_warmup_notice
 
 logger = logging.getLogger(__name__)
 
@@ -182,8 +183,10 @@ section[data-testid="stSidebar"],
 /* В агентском режиме не скроллим всю страницу — только историю сообщений. */
 body:has(.st-key-agent_chat_page) [data-testid="stAppScrollToBottomContainer"],
 body:has(.st-key-agent_chat_page) [data-testid="stMain"] {
-  overflow: hidden !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
   height: 100dvh !important;
+  scrollbar-gutter: stable !important;
 }
 body:has(.st-key-agent_chat_page) [data-testid="stMainBlockContainer"] {
   height: 100dvh !important;
@@ -446,7 +449,12 @@ def _translate_for_agent(ctx: TabContext, parts: dict[str, str]):
     return _translate
 
 
-def _build_toolkit(ctx: TabContext, parts: dict[str, str]) -> AgentToolkit:
+def _build_toolkit(
+    ctx: TabContext,
+    parts: dict[str, str],
+    *,
+    on_model_warmup=None,
+) -> AgentToolkit:
     cfg = ctx.cfg
     enabled_sources = [
         str(s.name)
@@ -482,6 +490,7 @@ def _build_toolkit(ctx: TabContext, parts: dict[str, str]) -> AgentToolkit:
         enabled_sources=enabled_sources,
         source_labels=getattr(ctx, "source_labels", None) or {},
         translate_query=_translate_for_agent(ctx, parts),
+        on_model_warmup=on_model_warmup,
     )
 
 
@@ -880,6 +889,7 @@ def _render_agent_chat(ctx: TabContext) -> None:
     with st.container(key="agent_chat_history"):
         _render_messages(ctx, parts)
         pending_slot = st.empty()
+        warmup_slot = st.empty()
         status_slot = st.empty()
         thinking_slot = st.empty()
     _render_scroll_iframe()
@@ -909,15 +919,24 @@ def _render_agent_chat(ctx: TabContext) -> None:
 
     def _on_event(event: dict) -> None:
         kind = str(event.get("type") or "")
-        if kind == "tool_start":
+        if kind == "model_warmup":
+            render_warmup_notice(warmup_slot)
+        elif kind == "tool_start":
             name = str(event.get("name") or "")
             label = _TOOL_STATUS.get(name, "Вызываю инструмент…")
             status_slot.markdown(f"_{label}_")
+        elif kind == "tool_end":
+            if getattr(ctx.embedder, "is_loaded", False):
+                warmup_slot.empty()
         elif kind == "finalizing":
             status_slot.markdown("_Формирую итоговый ответ…_")
 
     try:
-        toolkit = _build_toolkit(ctx, parts)
+        toolkit = _build_toolkit(
+            ctx,
+            parts,
+            on_model_warmup=lambda: _on_event({"type": "model_warmup"}),
+        )
         with thinking_slot.container():
             with st.spinner("ИИ-помощник думает…"):
                 result = run_agent(

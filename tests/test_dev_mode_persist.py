@@ -393,7 +393,9 @@ def test_exit_button_is_rendered(tmp_path, monkeypatch):
 
     at = AppTest.from_file(APP, default_timeout=120).run()
 
-    assert any(button.label == "Завершить работу" for button in at.button)
+    exit_button = at.button(key="app_exit_btn")
+    assert exit_button.label == "✖"
+    assert "Завершить работу" in (exit_button.help or "")
 
 def _seed_prompts(tmp_path, monkeypatch):
     import shutil

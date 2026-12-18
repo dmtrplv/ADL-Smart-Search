@@ -4,8 +4,14 @@ from adl_smart_search.agent import AgentSearchConfig, AgentToolkit
 
 
 class _FixedEmbedder:
+    is_loaded = True
+
     def encode(self, texts, normalize_embeddings=True):
         return np.tile(np.array([[1.0, 0.0]], dtype=np.float32), (len(texts), 1))
+
+
+class _ColdEmbedder(_FixedEmbedder):
+    is_loaded = False
 
 
 def _docs():
@@ -86,10 +92,11 @@ def _toolkit(**kwargs):
             max_results=10,
         ),
     )
+    embedder = kwargs.pop("embedder", _FixedEmbedder())
     return AgentToolkit(
         docs=docs,
         vectors=np.tile(np.array([[1.0, 0.0]], dtype=np.float32), (len(docs), 1)),
-        embedder=_FixedEmbedder(),
+        embedder=embedder,
         field_docs=field_docs,
         field_vectors=np.tile(
             np.array([[1.0, 0.0]], dtype=np.float32), (len(field_docs), 1)
@@ -241,6 +248,27 @@ def test_get_archetype_missing_returns_error_and_sources_are_not_added():
     assert result.ok is False
     assert "не найден" in result.payload["error"].lower()
     assert result.sources == []
+
+
+def test_search_warmup_callback_fires_only_when_model_is_not_loaded():
+    cold_calls = []
+    cold = _toolkit(
+        embedder=_ColdEmbedder(),
+        on_model_warmup=lambda: cold_calls.append("cold"),
+    )
+    warm_calls = []
+    warm = _toolkit(
+        embedder=_FixedEmbedder(),
+        on_model_warmup=lambda: warm_calls.append("warm"),
+    )
+
+    cold_result = cold.execute("search_archetypes", {"query": "body temperature"})
+    warm_result = warm.execute("search_archetypes", {"query": "body temperature"})
+
+    assert cold_result.ok is True
+    assert warm_result.ok is True
+    assert cold_calls == ["cold"]
+    assert warm_calls == []
 
 
 def test_unknown_tool_and_missing_query_return_errors():

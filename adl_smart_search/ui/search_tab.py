@@ -38,6 +38,7 @@ from adl_smart_search.scoring import _SHORT_STOPWORDS, is_lexical_match, phrase_
 from adl_smart_search.ui.context import TabContext, prompts_from_session
 from adl_smart_search.ui.search_chat import render_chat_sidebar
 from adl_smart_search.ui.utils import filter_docs, short_token_hint
+from adl_smart_search.ui.warmup import render_warmup_notice
 
 logger = logging.getLogger(__name__)
 
@@ -151,7 +152,13 @@ setTimeout(() => {
       }
       const q = (inp.value || '').trim().toLowerCase();
       const items = (state.values || [])
-        .filter(v => !q || String(v).toLowerCase().includes(q))
+        .filter(v => {
+          const value = String(v);
+          const low = value.trim().toLowerCase();
+          // Не предлагаем то же значение, которое уже введено/только что отправлено.
+          if (low === q) return false;
+          return !q || low.includes(q);
+        })
         .slice(0, 10);
       if (!items.length) { state.hide(); return; }
 
@@ -1032,6 +1039,7 @@ def _filter_expand_terms_in_base(terms, vocab: set[str]) -> list[str]:
 def render_search_tab(ctx: TabContext, spec: SearchTabSpec, docs, vectors) -> None:
     prefix = spec.prefix
     st.caption(spec.top_caption)
+    warmup_slot = st.empty()
     # Текущие промпты из session_state (учитывает правки dev-панели).
     parts = prompts_from_session()
 
@@ -1396,6 +1404,9 @@ def render_search_tab(ctx: TabContext, spec: SearchTabSpec, docs, vectors) -> No
                 else:
                     translation_note = "not_needed"
 
+            warmup_needed = not bool(getattr(ctx.embedder, "is_loaded", True))
+            if warmup_needed:
+                render_warmup_notice(warmup_slot)
             with st.spinner("Подготовка модели и поиск..."):
                 _run_pending_dim_check(ctx)
                 lexical_index = None
@@ -1435,6 +1446,8 @@ def render_search_tab(ctx: TabContext, spec: SearchTabSpec, docs, vectors) -> No
                     strong_lex_min=_STRONG_LEX_MIN,
                     strong_lex_sim_floor=_STRONG_LEX_SIM_FLOOR,
                 )
+            if warmup_needed:
+                warmup_slot.empty()
 
             sel_info = search.selection
             if ctx.dev_mode:

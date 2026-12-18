@@ -120,6 +120,7 @@ class AgentToolkit:
         enabled_sources: list[str] | tuple[str, ...] | None = None,
         source_labels: dict[str, str] | None = None,
         translate_query: Callable[[str], str] | None = None,
+        on_model_warmup: Callable[[], None] | None = None,
     ):
         self.docs = list(docs or [])
         self.vectors = vectors
@@ -129,6 +130,7 @@ class AgentToolkit:
         self.resources = resources
         self.config = config or AgentSearchConfig()
         self.source_labels = dict(source_labels or {})
+        self.on_model_warmup = on_model_warmup
         cleaned: list[str] = []
         for name in enabled_sources or ():
             value = str(name or "").strip().lower()
@@ -468,6 +470,13 @@ class AgentToolkit:
                 lexical = self.resources.get_lexical(kind)
             except Exception:
                 logger.warning("agent: lexical index unavailable for %s", kind, exc_info=True)
+        if self.on_model_warmup is not None and not bool(
+            getattr(self.embedder, "is_loaded", True)
+        ):
+            try:
+                self.on_model_warmup()
+            except Exception:
+                logger.debug("agent: warmup callback failed", exc_info=True)
         cfg = self.config
         docs_all = self.docs if kind == "archetype" else self.field_docs
         result = search_service.run_search(

@@ -162,15 +162,15 @@ def _connect_data_repo(path: str, paths) -> bool:
 
 
 def _render_data_setup(paths) -> None:
-    title_col, exit_col = st.columns([5, 1], vertical_alignment="center")
+    title_col, exit_col = st.columns([5.6, 0.45], vertical_alignment="center")
     with title_col:
         st.title("ADL Smart Search")
     with exit_col:
         if st.button(
-            "Завершить работу",
-            use_container_width=True,
+            "✖",
+            use_container_width=False,
             key="setup_exit_btn",
-            help="Остановить локальный сервер. Вкладку браузера нужно закрыть вручную.",
+            help="Остановить локальный сервер / завершить работу. Вкладку браузера нужно закрыть вручную.",
         ):
             _shutdown_app()
     st.error("Не найдена папка с данными (индексами и базовыми конфигами).")
@@ -300,9 +300,39 @@ def main():
     st.markdown(
         '<style>[data-testid="stAppDeployButton"],.stAppDeployButton,'
         '[aria-label="Deploy"]{display:none !important}'
-        ".st-key-app_exit_btn button,.st-key-app_exit_btn button *{"
-        "white-space:normal;word-break:normal;overflow-wrap:normal;hyphens:none;"
-        "line-height:1.2}"
+        '[data-testid="stMainBlockContainer"]{padding-top:3.25rem !important}'
+        '[data-testid="stMainBlockContainer"] h1{'
+        "padding-top:0.2rem !important;padding-bottom:0.2rem !important}"
+        '[data-testid="stMain"],[data-testid="stAppScrollToBottomContainer"]{'
+        "scrollbar-gutter:stable}"
+        ".st-key-app_exit_btn,.st-key-setup_exit_btn{"
+        "display:flex !important;justify-content:flex-end !important}"
+        ".st-key-app_exit_btn button,.st-key-setup_exit_btn button{"
+        "position:relative !important;"
+        "width:2.25rem !important;height:2.25rem !important;"
+        "min-width:2.25rem !important;min-height:2.25rem !important;"
+        "max-width:2.25rem !important;max-height:2.25rem !important;"
+        "aspect-ratio:1/1 !important;padding:0 !important;"
+        "display:flex !important;align-items:center !important;"
+        "justify-content:center !important;"
+        "color:transparent !important;font-size:0 !important;line-height:0 !important}"
+        ".st-key-app_exit_btn button p,.st-key-setup_exit_btn button p,"
+        ".st-key-app_exit_btn button span,.st-key-setup_exit_btn button span{"
+        "margin:0 !important;padding:0 !important;color:transparent !important;"
+        "font-size:0 !important;line-height:0 !important}"
+        ".st-key-app_exit_btn button::before,.st-key-setup_exit_btn button::before,"
+        ".st-key-app_exit_btn button::after,.st-key-setup_exit_btn button::after{"
+        "content:'' !important;position:absolute !important;left:50% !important;"
+        "top:50% !important;width:0.85rem !important;height:2px !important;"
+        "border-radius:1px !important;background:#d93025 !important;"
+        "text-indent:0 !important;opacity:1 !important;pointer-events:none !important}"
+        ".st-key-app_exit_btn button::before,.st-key-setup_exit_btn button::before{"
+        "transform:translate(-50%,-50%) rotate(45deg) !important}"
+        ".st-key-app_exit_btn button::after,.st-key-setup_exit_btn button::after{"
+        "transform:translate(-50%,-50%) rotate(-45deg) !important}"
+        ".st-key-app_exit_btn button:hover,.st-key-setup_exit_btn button:hover{"
+        "background:rgba(217,48,37,0.12) !important;"
+        "border-color:rgba(217,48,37,0.45) !important}"
         ".app-version{"
         "position:fixed;right:0.9rem;bottom:0.45rem;font-size:0.72rem;line-height:1;"
         "opacity:0.35;pointer-events:none;user-select:none;z-index:1000}</style>"
@@ -313,11 +343,11 @@ def main():
     can_use_dev_mode = dev_mode_available()
     if can_use_dev_mode:
         title_col, dev_col, agent_col, exit_col = st.columns(
-            [4.6, 1.1, 1.6, 0.8], vertical_alignment="center"
+            [4.8, 1.0, 1.7, 0.65], vertical_alignment="center"
         )
     else:
         title_col, agent_col, exit_col = st.columns(
-            [5.2, 1.6, 0.8], vertical_alignment="center"
+            [5.5, 1.7, 0.65], vertical_alignment="center"
         )
     with title_col:
         st.title("ADL Smart Search")
@@ -345,10 +375,10 @@ def main():
         )
     with exit_col:
         if st.button(
-            "Завершить работу",
-            use_container_width=True,
+            "✖",
+            use_container_width=False,
             key="app_exit_btn",
-            help="Остановить локальный сервер. Вкладку браузера нужно закрыть вручную.",
+            help="Завершить работу: остановить локальный сервер. Вкладку браузера нужно закрыть вручную.",
         ):
             _shutdown_app()
     _render_update_notice(paths)
