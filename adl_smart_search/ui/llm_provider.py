@@ -24,6 +24,11 @@ API_KIND_OPTIONS = llm_providers.API_KIND_OPTIONS
 CHAT_PROVIDER_OPTIONS = llm_providers.CHAT_PROVIDER_OPTIONS
 CHAT_PROVIDER_LABELS = llm_providers.CHAT_PROVIDER_LABELS
 CORP_API_KIND = llm_providers.CORP_API_KIND
+# Провайдеры, доступные для выбора в чате обычного режима. МЭШ.ИИ.Хаб пока
+# оставлен в коде и dev-настройках, но в пользовательской радиокнопке скрыт.
+CHAT_PROVIDER_UI_OPTIONS = tuple(
+    kind for kind in CHAT_PROVIDER_OPTIONS if kind != CORP_API_KIND
+)
 FALLBACK_CHAT_PROVIDER = llm_providers.FALLBACK_CHAT_PROVIDER
 GIGACHAT_MODEL_OPTIONS = llm_providers.GIGACHAT_MODEL_OPTIONS
 resolve_chat_provider = llm_providers.resolve_chat_provider
@@ -32,6 +37,15 @@ safe_load_json_dict = llm_providers.safe_load_json_dict
 merged_ollama_options_json = llm_providers.merged_ollama_options_json
 merged_corp_model_kwargs_json = llm_providers.merged_corp_model_kwargs_json
 merged_corp_aux_model_kwargs_json = llm_providers.merged_corp_aux_model_kwargs_json
+
+
+def resolve_ui_chat_provider(value: str | None, default: str | None = None) -> str:
+    """Провайдер для радиокнопки чата обычного режима (без скрытых из UI)."""
+    if value in CHAT_PROVIDER_UI_OPTIONS:
+        return value
+    if default in CHAT_PROVIDER_UI_OPTIONS:
+        return default
+    return CHAT_PROVIDER_UI_OPTIONS[0]
 
 
 def selected_chat_provider(cfg=None) -> str:
@@ -45,6 +59,14 @@ def selected_chat_provider(cfg=None) -> str:
     choice = st.session_state.get("chat_provider_choice")
     default = getattr(cfg, "chat_provider", "") if cfg is not None else ""
     return resolve_chat_provider(choice or saved, default)
+
+
+def selected_ui_chat_provider(cfg=None) -> str:
+    """Провайдер обычного чата с учётом того, что часть провайдеров скрыта в UI."""
+    saved = st.session_state.get("chat_provider_saved")
+    choice = st.session_state.get("chat_provider_choice")
+    default = getattr(cfg, "chat_provider", "") if cfg is not None else ""
+    return resolve_ui_chat_provider(choice or saved, default)
 
 
 def load_ui_catalog(cfg) -> list[dict]:

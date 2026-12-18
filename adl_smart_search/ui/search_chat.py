@@ -32,8 +32,8 @@ from adl_smart_search.ui.dialog import (
 )
 from adl_smart_search.ui.llm_provider import (
     CHAT_PROVIDER_LABELS,
-    CHAT_PROVIDER_OPTIONS,
-    selected_chat_provider,
+    CHAT_PROVIDER_UI_OPTIONS,
+    selected_ui_chat_provider,
 )
 
 # Автоскролл истории чата: при первом показе и при добавлении сообщений.
@@ -72,7 +72,7 @@ def render_chat_sidebar(
 
     def _on_chat_provider_change():
         kind = st.session_state.get("chat_provider_choice")
-        if kind not in CHAT_PROVIDER_OPTIONS:
+        if kind not in CHAT_PROVIDER_UI_OPTIONS:
             return
         # Выбор действует только в текущей сессии и НЕ меняет значение
         # по умолчанию из config/llm.json (chat_provider).
@@ -86,26 +86,29 @@ def render_chat_sidebar(
             )
 
             has_history = bool(get_chat_messages(prefix))
-            current_kind = selected_chat_provider(ctx.cfg)
+            current_kind = selected_ui_chat_provider(ctx.cfg)
             provider_labels = CHAT_PROVIDER_LABELS
             if ctx.cfg.llm_mode != "ollama" and current_kind in provider_labels:
                 if (
                     st.session_state.get("chat_provider_choice")
-                    not in CHAT_PROVIDER_OPTIONS
+                    not in CHAT_PROVIDER_UI_OPTIONS
                 ):
-                    # Виджет мог быть вычищен, когда радио не отрисовывалось:
-                    # восстанавливаем последний выбор пользователя.
+                    # Виджет мог быть вычищен, когда радио не отрисовывалось,
+                    # либо в старой сессии остался скрытый из UI провайдер:
+                    # восстанавливаем последний видимый выбор.
+                    saved = st.session_state.get("chat_provider_saved")
                     st.session_state["chat_provider_choice"] = (
-                        st.session_state.get("chat_provider_saved") or current_kind
+                        saved
+                        if saved in CHAT_PROVIDER_UI_OPTIONS
+                        else current_kind
                     )
                 st.radio(
                     "Провайдер",
-                    options=list(CHAT_PROVIDER_OPTIONS),
+                    options=list(CHAT_PROVIDER_UI_OPTIONS),
                     horizontal=True,
                     format_func=lambda kind: provider_labels[kind],
                     help=(
                         "ИИ Соцблока доступен через OpenVPN. "
-                        "МЭШ.ИИ.Хаб — через КриптоПро NGate. "
                         "ГигаЧат доступен без VPN."
                     ),
                     key="chat_provider_choice",

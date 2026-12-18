@@ -40,7 +40,7 @@ from adl_smart_search.ui.llm_provider import (
     get_llm_provider,
     init_llm_session_defaults,
     missing_llm_fields_message,
-    selected_chat_provider,
+    selected_ui_chat_provider,
 )
 from adl_smart_search.ui.settings import (
     CONTEXT_BUDGET_KEYS,
@@ -439,7 +439,7 @@ def main():
         cfg.llm_mode = "api"
         cfg.api_kind = OPENAI_PROVIDER_ID
     else:
-        cfg.api_kind = selected_chat_provider(cfg)
+        cfg.api_kind = selected_ui_chat_provider(cfg)
 
     # Миграция индексов в ./data при необходимости (только для старой раскладки).
     if not cfg.repo_root:

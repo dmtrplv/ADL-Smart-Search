@@ -3,7 +3,12 @@ import json
 from streamlit.testing.v1 import AppTest
 
 from adl_smart_search.config import AppConfig
-from adl_smart_search.ui.llm_provider import CHAT_PROVIDER_LABELS, CHAT_PROVIDER_OPTIONS
+from adl_smart_search.ui.llm_provider import (
+    CHAT_PROVIDER_LABELS,
+    CHAT_PROVIDER_OPTIONS,
+    CHAT_PROVIDER_UI_OPTIONS,
+    resolve_ui_chat_provider,
+)
 from adl_smart_search.ui.settings import apply_llm_settings
 
 APP = "app.py"
@@ -28,6 +33,14 @@ def _prepare(tmp_path, monkeypatch, *, chat_provider: str | None = None):
 def test_social_ai_provider_is_first_and_labeled():
     assert CHAT_PROVIDER_OPTIONS == ("openai_compatible", "gigachat", "corp_async")
     assert CHAT_PROVIDER_LABELS["openai_compatible"] == "ИИ Соцблока"
+
+
+def test_ui_provider_options_hide_corp_provider():
+    assert CHAT_PROVIDER_OPTIONS == ("openai_compatible", "gigachat", "corp_async")
+    assert CHAT_PROVIDER_UI_OPTIONS == ("openai_compatible", "gigachat")
+    assert resolve_ui_chat_provider("corp_async", "corp_async") == "openai_compatible"
+    assert resolve_ui_chat_provider("gigachat", "corp_async") == "gigachat"
+    assert resolve_ui_chat_provider(None, "corp_async") == "openai_compatible"
 
 
 def test_apply_llm_settings_reads_chat_provider():
@@ -60,3 +73,16 @@ def test_session_choice_survives_widget_cleanup(tmp_path, monkeypatch):
     assert at.session_state["chat_provider_choice"] == "gigachat"
     # Значение по умолчанию из конфига при этом не меняется.
     assert at.session_state["chat_provider"] == "corp_async"
+
+
+def test_normal_chat_provider_radio_hides_corp_provider(tmp_path, monkeypatch):
+    _prepare(tmp_path, monkeypatch, chat_provider="corp_async")
+    adl_dir = tmp_path / "adl"
+    adl_dir.mkdir()
+    monkeypatch.setenv("ADL_DIR", str(adl_dir))
+
+    at = AppTest.from_file(APP, default_timeout=120).run()
+
+    provider_radio = next(r for r in at.radio if r.label == "Провайдер")
+    assert provider_radio.options == ["ИИ Соцблока", "ГигаЧат"]
+    assert at.session_state["chat_provider_choice"] == "openai_compatible"
