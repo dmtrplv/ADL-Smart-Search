@@ -7,6 +7,15 @@ import streamlit as st
 
 from adl_smart_search.context_builder import context_tokens_to_max_chars
 from adl_smart_search.rag import build_compact_context_for_fields
+from adl_smart_search.search_service import (
+    DV_TYPE_OPTIONS,
+)
+from adl_smart_search.search_service import (
+    extract_values_and_units as _extract_values_and_units,
+)
+from adl_smart_search.search_service import (
+    value_types_from_field_doc as _value_types_from_field_doc,
+)
 from adl_smart_search.ui.context import TabContext
 from adl_smart_search.ui.search_tab import (
     SearchTabSpec,
@@ -24,65 +33,6 @@ FIELD_STALE_WARNING = (
 # Жёсткий предохранитель. Реальный объём задаёт бюджет токенов в dev-панели
 # (context_tokens_fields), поэтому здесь достаточно большого потолка.
 MAX_CONTEXT_FIELDS = 100
-
-DV_TYPE_OPTIONS = [
-    "DV_BOOLEAN",
-    "DV_CODED_TEXT",
-    "DV_COUNT",
-    "DV_DATE",
-    "DV_DATE_TIME",
-    "DV_DURATION",
-    "DV_IDENTIFIER",
-    "DV_MULTIMEDIA",
-    "DV_ORDINAL",
-    "DV_PARSABLE",
-    "DV_PROPORTION",
-    "DV_QUANTITY",
-    "DV_TEXT",
-    "DV_TIME",
-    "DV_URI",
-    "DV_EHR_URI",
-    "DV_STATE",
-    "DV_INTERVAL",
-]
-
-
-def _value_types_from_field_doc(d: dict) -> set[str]:
-    vt = d.get("value_types")
-    if isinstance(vt, list) and vt:
-        return {str(x) for x in vt if str(x).startswith("DV_")}
-    txt = d.get("text") or ""
-    return set(re.findall(r"(DV_[A-Z_]+)", txt))
-
-
-def _extract_values_and_units(d: dict) -> tuple[list[str], list[str]]:
-    """
-    Достаёт:
-    - значения: из строки "Значения: ..." в d["text"]
-    - единицы: из фрагментов "Число (<units>)"
-    """
-    txt = d.get("text") or ""
-    values: list[str] = []
-    units: list[str] = []
-    if txt:
-        m = re.search(r"(?im)^\s*Значения:\s*(.+?)\s*$", txt)
-        if m:
-            raw = m.group(1).strip()
-            if raw:
-                parts = [p.strip() for p in raw.split(";") if p.strip()]
-                values = list(dict.fromkeys(parts))[:20]
-                for u in re.findall(r"Число\s*\(([^)]+)\)", raw):
-                    uu = u.strip()
-                    if uu:
-                        units.append(uu)
-        if not units:
-            for u in re.findall(r"Число\s*\(([^)]+)\)", txt):
-                uu = u.strip()
-                if uu:
-                    units.append(uu)
-    units = list(dict.fromkeys(units))[:12]
-    return values, units
-
 
 def _render_name(
     doc: dict,

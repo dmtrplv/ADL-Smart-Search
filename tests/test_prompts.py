@@ -30,6 +30,7 @@ FULL = {
     "translate_user": "Переведи: {query}",
     "ui_translate": "ПЕРЕВОД КОНТЕКСТА",
     "ui_translate_user": "Текст: {text}",
+    "agent_system": "СИСТЕМА АГЕНТА",
 }
 
 
@@ -58,13 +59,18 @@ def test_load_prompts_reads_all_keys(tmp_path):
 
 
 def test_load_prompts_allows_missing_optional_ui_translate(tmp_path):
-    data = {k: v for k, v in FULL.items() if not k.startswith("ui_translate")}
+    data = {
+        k: v
+        for k, v in FULL.items()
+        if not k.startswith("ui_translate") and k != "agent_system"
+    }
     _write_prompts(tmp_path, data)
 
     loaded = load_prompts(str(tmp_path))
 
     assert loaded["ui_translate"] == ""
     assert loaded["ui_translate_user"] == ""
+    assert loaded["agent_system"] == ""
     assert loaded["translate"] == FULL["translate"]
 
 

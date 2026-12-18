@@ -351,19 +351,27 @@ section[data-testid="stSidebar"] div[data-testid="stTextInput"] {
   background: rgba(128, 128, 128, 0.12);
   margin: 0 auto 0 0 !important;
 }
-/* Archetype id и at-коды в ответах ИИ: только моноширинный шрифт, без фона. */
-[class*="chatmsg"][class*="_assistant"] [data-testid="stChatMessageContent"] code {
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  padding: 0;
-  font-family: ui-monospace, SFMono-Regular, "Cascadia Mono", Consolas, "Liberation Mono", monospace;
-  font-size: 0.92em;
-  color: inherit;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  word-break: break-word;
+/* Заголовки в ответах ИИ внутри чата: меньше и компактнее стандартных. */
+[class*="chatmsg"][class*="_assistant"]
+  [data-testid="stChatMessageContent"] :is(h1,h2,h3,h4,h5,h6) {
+  font-weight: 650 !important;
+  line-height: 1.25 !important;
+  margin: 0.55em 0 0.3em !important;
+  padding: 0 !important;
 }
+[class*="chatmsg"][class*="_assistant"]
+  [data-testid="stChatMessageContent"] h1 { font-size: 1.15rem !important; }
+[class*="chatmsg"][class*="_assistant"]
+  [data-testid="stChatMessageContent"] h2 { font-size: 1.08rem !important; }
+[class*="chatmsg"][class*="_assistant"]
+  [data-testid="stChatMessageContent"] h3 { font-size: 1.0rem !important; }
+[class*="chatmsg"][class*="_assistant"]
+  [data-testid="stChatMessageContent"] :is(h4,h5,h6) { font-size: 0.95rem !important; }
+[class*="chatmsg"][class*="_assistant"]
+  [data-testid="stChatMessageContent"] :is(h1,h2,h3,h4,h5,h6):first-child {
+  margin-top: 0 !important;
+}
+
 /* Аватары: приглушённые оттенки вместо ярких красного/оранжевого.
    Иконка наследует цвет текста, поэтому читается и в светлой, и в тёмной теме. */
 section[data-testid="stSidebar"] [data-testid="stChatMessageAvatarUser"],

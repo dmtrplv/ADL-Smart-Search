@@ -28,9 +28,10 @@ REQUIRED_PROMPT_KEYS = (
     "translate",
     "translate_user",
 )
-# Необязательные промпты: перевод CKM-контекста в UI. Старые конфиги без них
-# должны загружаться; кнопка перевода просто будет недоступна.
-OPTIONAL_PROMPT_KEYS = ("ui_translate", "ui_translate_user")
+# Необязательные промпты: перевод CKM-контекста в UI и системный промпт
+# агентского режима (alpha). Старые конфиги без них должны загружаться;
+# без agent_system агентский режим покажет понятную ошибку.
+OPTIONAL_PROMPT_KEYS = ("ui_translate", "ui_translate_user", "agent_system")
 PROMPT_KEYS = REQUIRED_PROMPT_KEYS + OPTIONAL_PROMPT_KEYS
 PROMPT_PART_KEYS = (
     "default_question_archetypes",
@@ -43,6 +44,7 @@ PROMPT_PART_KEYS = (
     "translate_user",
     "ui_translate",
     "ui_translate_user",
+    "agent_system",
 )
 
 PROMPT_LABELS: dict[str, str] = {
@@ -70,6 +72,7 @@ PROMPT_LABELS: dict[str, str] = {
     "ui_translate_user": (
         "Перевод CKM-контекста: сообщение пользователя (используйте {text})"
     ),
+    "agent_system": "Системный промпт ИИ-помощника (агентский режим, alpha)",
 }
 
 

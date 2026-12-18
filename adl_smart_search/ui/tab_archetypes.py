@@ -1,12 +1,17 @@
 """Раздел «Поиск архетипов» — тонкая обёртка над общим движком поиска."""
 
 import os
-import re
 
 import streamlit as st
 
 from adl_smart_search.context_builder import context_tokens_to_max_chars
 from adl_smart_search.rag import build_compact_context_for_archetypes
+from adl_smart_search.search_service import (
+    archetype_class_from_file as _archetype_class_from_file,
+)
+from adl_smart_search.search_service import (
+    archetype_version_key as _archetype_version_key,
+)
 from adl_smart_search.ui.context import TabContext
 from adl_smart_search.ui.search_tab import (
     SearchTabSpec,
@@ -27,31 +32,6 @@ MAX_CONTEXT_ARCHETYPES = 20
 # Нарезка внутри архетипа: меньше строк и блоков — меньше токенов на каждый запрос.
 ARCH_CONTEXT_MAX_LINES = 80
 ARCH_CONTEXT_VECTOR_TOP_K = 8
-
-
-def _archetype_class_from_file(fn: str) -> str:
-    """Класс архетипа из пути: OBSERVATION, ACTION и т.д.
-
-    ``doc["file"]`` хранится как относительный путь внутри папки .adl
-    (``International/Observations/openEHR-EHR-OBSERVATION...``), поэтому
-    сравнивать нужно только имя файла, а не всю строку с начала.
-    """
-    name = os.path.basename(str(fn or "").replace("\\", "/"))
-    m = re.search(r"(?i)openEHR-EHR-([A-Z_]+)\.", name)
-    return m.group(1).upper() if m else ""
-
-
-def _archetype_version_key(doc: dict) -> str:
-    """Идентичность архетипа для схлопывания local+CKM: имя файла с версией.
-
-    Каталог источника не входит в ключ, поэтому одна и та же версия архетипа
-    из local и CKM попадает в одну группу. Версия сохраняется: между версиями
-    структура может заметно отличаться, и склеивать их нельзя.
-    """
-    name = os.path.basename(str(doc.get("file") or "").replace("\\", "/"))
-    if name.lower().endswith(".adl"):
-        name = name[:-4]
-    return name.lower()
 
 
 def _render_name(

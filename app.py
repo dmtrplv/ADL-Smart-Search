@@ -27,9 +27,11 @@ from adl_smart_search.env_file import load_app_envs
 from adl_smart_search.index_cache import get_index_resources
 from adl_smart_search.index_files import index_files_exist, source_index_dir
 from adl_smart_search.index_store import index_model_matches
+from adl_smart_search.llm_providers import OPENAI_PROVIDER_ID
 from adl_smart_search.logging_setup import setup_logging
 from adl_smart_search.prompts import PromptConfigError, load_prompts
 from adl_smart_search.sources import CKM_SOURCE, LOCAL_SOURCE, discover_sources
+from adl_smart_search.ui.agent_view import render_agent_view
 from adl_smart_search.ui.context import TabContext, init_session_defaults
 from adl_smart_search.ui.indexing import maybe_move_legacy_indexes_to_data
 from adl_smart_search.ui.llm_provider import (
@@ -310,9 +312,13 @@ def main():
 
     can_use_dev_mode = dev_mode_available()
     if can_use_dev_mode:
-        title_col, dev_col, exit_col = st.columns([5, 1.1, 0.8], vertical_alignment="center")
+        title_col, dev_col, agent_col, exit_col = st.columns(
+            [4.6, 1.1, 1.6, 0.8], vertical_alignment="center"
+        )
     else:
-        title_col, exit_col = st.columns([6.1, 0.8], vertical_alignment="center")
+        title_col, agent_col, exit_col = st.columns(
+            [5.2, 1.6, 0.8], vertical_alignment="center"
+        )
     with title_col:
         st.title("ADL Smart Search")
     # По умолчанию — пользовательский режим; --dev / ADL_DEV_MODE=1 включают его сразу.
@@ -327,6 +333,16 @@ def main():
                 key="dev_mode",
                 help="Показать настройки индексации, поиска, LLM и промптов",
             )
+    st.session_state.setdefault("agent_mode", False)
+    with agent_col:
+        agent_mode = st.toggle(
+            "ИИ-помощник (alpha)",
+            key="agent_mode",
+            help=(
+                "Экспериментальный режим: ИИ сам ищет архетипы и поля "
+                "и отвечает в чате"
+            ),
+        )
     with exit_col:
         if st.button(
             "Завершить работу",
@@ -337,7 +353,7 @@ def main():
             _shutdown_app()
     _render_update_notice(paths)
 
-    logger.info("start: dev=%s", dev_mode)
+    logger.info("start: dev=%s agent=%s", dev_mode, agent_mode)
     cfg = from_env(default_adl_dir="")
     settings = load_settings(cfg.config_dir)
     apply_search_settings(cfg, settings)
@@ -386,7 +402,14 @@ def main():
     state.apply_to_cfg(cfg)
     # Провайдер ИИ выбирается радиокнопкой в чате. Это должно произойти
     # до get_llm_provider(), иначе выбор в интерфейсе не влияет на запросы.
-    cfg.api_kind = selected_chat_provider(cfg)
+    # Агентский режим (alpha) пока работает только с проверенным OpenAI-
+    # совместимым API (нативный tool calling); выбор чата не меняем, чтобы
+    # после выключения режима вернуться к нему.
+    if agent_mode:
+        cfg.llm_mode = "api"
+        cfg.api_kind = OPENAI_PROVIDER_ID
+    else:
+        cfg.api_kind = selected_chat_provider(cfg)
 
     # Миграция индексов в ./data при необходимости (только для старой раскладки).
     if not cfg.repo_root:
@@ -485,17 +508,20 @@ def main():
         resources=resources,
     )
 
-    view = st.segmented_control(
-        "Раздел",
-        options=["Архетипы", "Поля"],
-        default="Архетипы",
-        key="active_view",
-        label_visibility="collapsed",
-    )
-    if view == "Поля":
-        render_fields_tab(ctx)
+    if agent_mode:
+        render_agent_view(ctx)
     else:
-        render_archetype_tab(ctx)
+        view = st.segmented_control(
+            "Раздел",
+            options=["Архетипы", "Поля"],
+            default="Архетипы",
+            key="active_view",
+            label_visibility="collapsed",
+        )
+        if view == "Поля":
+            render_fields_tab(ctx)
+        else:
+            render_archetype_tab(ctx)
 
     # Старый "одноэкранный" режим поиска/LLM удалён — используйте разделы "Архетипы" и "Поля".
 

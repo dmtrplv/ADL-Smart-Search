@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+from dataclasses import dataclass, field
 from typing import Any, Optional
 
 from ..prompts import PromptConfigError
@@ -8,7 +9,29 @@ from ..prompts import PromptConfigError
 logger = logging.getLogger(__name__)
 
 
+@dataclass
+class LLMToolCall:
+    """Запрос модели на вызов инструмента в нейтральном формате."""
+
+    id: str
+    name: str
+    arguments: dict[str, Any] = field(default_factory=dict)
+    arguments_error: str = ""
+    raw_arguments: str = ""
+
+
+@dataclass
+class LLMAssistantTurn:
+    """Ответ модели в режиме инструментов: текст и/или вызовы инструментов."""
+
+    content: str = ""
+    tool_calls: list[LLMToolCall] = field(default_factory=list)
+    finish_reason: str = ""
+
+
 class LLMProvider:
+    # True у провайдеров с нативным OpenAI-подобным tool calling.
+    supports_native_tools: bool = False
     # Заполняется провайдером: "stop" | "length" | ... (если API это сообщает).
     last_finish_reason: str = ""
     # Статистика токенов последнего запроса (если провайдер её отдаёт).
@@ -18,11 +41,27 @@ class LLMProvider:
     # модель несколько раз). Сбрасывается в chat_with_continuation.
     usage_total: dict[str, int] = {}
 
-    def chat(self, messages: list[dict[str, str]]) -> str:
+    def chat(self, messages: list[dict[str, Any]]) -> str:
         """
         messages: [{"role": "system"|"user"|"assistant", "content": "..."}]
         """
         raise NotImplementedError
+
+    def chat_with_tools(
+        self,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]],
+        *,
+        tool_choice: str | None = "auto",
+    ) -> LLMAssistantTurn:
+        """Один шаг модели с доступными инструментами (нативный tool calling).
+
+        Провайдеры без поддержки инструментов не переопределяют метод:
+        агентский цикл использует для них JSON-протокол через ``chat()``.
+        """
+        raise NotImplementedError(
+            f"{type(self).__name__} не поддерживает нативный вызов инструментов"
+        )
 
     def generate(self, prompt: str, system: Optional[str] = None) -> str:
         messages: list[dict[str, str]] = []

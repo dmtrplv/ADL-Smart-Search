@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "name": "ADL Smart Search agent smoke set",
+  "notes": "Контрольные вопросы для ручной проверки агентского режима (scripts/eval_agent.py). expected_mentions — подстроки (ID архетипов и at-коды), которые должны быть в ответе; expected_tools_any — хотя бы один из инструментов должен быть вызван.",
+  "queries": [
+    {
+      "id": "agent_body_temp",
+      "question": "Какой архетип и какое поле использовать для измерения температуры тела?",
+      "expected_mentions": [
+        "openEHR-EHR-OBSERVATION.body_temperature.v2",
+        "at0004"
+      ],
+      "expected_tools_any": ["search_archetypes", "search_fields"]
+    },
+    {
+      "id": "agent_systolic",
+      "question": "Какое поле хранит систолическое артериальное давление и в каком архетипе оно находится?",
+      "expected_mentions": [
+        "openEHR-EHR-OBSERVATION.blood_pressure.v1",
+        "at0004"
+      ],
+      "expected_tools_any": ["search_archetypes", "search_fields"]
+    },
+    {
+      "id": "agent_spo2",
+      "question": "Какое поле используется для насыщения кислородом (SpO2)?",
+      "expected_mentions": [
+        "openEHR-EHR-OBSERVATION.pulse_oximetry.v1",
+        "at0006"
+      ],
+      "expected_tools_any": ["search_archetypes", "search_fields"]
+    },
+    {
+      "id": "agent_ckm_address_line",
+      "question": "Какое поле в CKM хранит строку адреса (address line)?",
+      "expected_mentions": [
+        "openEHR-EHR-CLUSTER.address.v1",
+        "at0001"
+      ],
+      "expected_tools_any": ["search_archetypes", "search_fields", "get_archetype"]
+    }
+  ]
+}

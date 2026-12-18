@@ -11,8 +11,10 @@ from .base import (
     _MAX_ANSWER_CONTINUATIONS,
     _TRUNCATION_NOTE,
     _TRUNCATION_REASONS,
+    LLMAssistantTurn,
     LLMError,
     LLMProvider,
+    LLMToolCall,
     _find_finish_reason,
     _is_length_finish,
     _merge_answer_parts,
@@ -44,8 +46,10 @@ from .ollama import OllamaConfig, OllamaProvider
 from .openai_compatible import OpenAICompatibleConfig, OpenAICompatibleProvider
 
 __all__ = [
+    "LLMAssistantTurn",
     "LLMError",
     "LLMProvider",
+    "LLMToolCall",
     "_MAX_ANSWER_CONTINUATIONS",
     "_TRUNCATION_NOTE",
     "_TRUNCATION_REASONS",

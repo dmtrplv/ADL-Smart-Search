@@ -7,6 +7,8 @@
 
 from __future__ import annotations
 
+import os
+import re
 from dataclasses import dataclass, field
 from typing import Callable
 
@@ -21,6 +23,100 @@ SHOW_MORE_LIMIT = 50
 # Порог сильного лексического совпадения (понижает требуемую схожесть).
 STRONG_LEX_MIN = 0.9
 STRONG_LEX_SIM_FLOOR = 0.22
+
+ARCHETYPE_CLASS_OPTIONS = [
+    "ACTION",
+    "CLUSTER",
+    "COMPOSITION",
+    "EVALUATION",
+    "INSTRUCTION",
+    "OBSERVATION",
+    "SECTION",
+    "ADMIN_ENTRY",
+]
+
+DV_TYPE_OPTIONS = [
+    "DV_BOOLEAN",
+    "DV_CODED_TEXT",
+    "DV_COUNT",
+    "DV_DATE",
+    "DV_DATE_TIME",
+    "DV_DURATION",
+    "DV_IDENTIFIER",
+    "DV_MULTIMEDIA",
+    "DV_ORDINAL",
+    "DV_PARSABLE",
+    "DV_PROPORTION",
+    "DV_QUANTITY",
+    "DV_TEXT",
+    "DV_TIME",
+    "DV_URI",
+    "DV_EHR_URI",
+    "DV_STATE",
+    "DV_INTERVAL",
+]
+
+
+def archetype_class_from_file(fn: str) -> str:
+    """Класс архетипа из пути: OBSERVATION, ACTION и т.д.
+
+    ``doc["file"]`` хранится как относительный путь внутри папки .adl
+    (``International/Observations/openEHR-EHR-OBSERVATION...``), поэтому
+    сравнивать нужно только имя файла, а не всю строку с начала.
+    """
+    name = os.path.basename(str(fn or "").replace("\\", "/"))
+    m = re.search(r"(?i)openEHR-EHR-([A-Z_]+)\.", name)
+    return m.group(1).upper() if m else ""
+
+
+def archetype_version_key(doc: dict) -> str:
+    """Идентичность архетипа для схлопывания local+CKM: имя файла с версией.
+
+    Каталог источника не входит в ключ, поэтому одна и та же версия архетипа
+    из local и CKM попадает в одну группу. Версия сохраняется: между версиями
+    структура может заметно отличаться, и склеивать их нельзя.
+    """
+    name = os.path.basename(str(doc.get("file") or "").replace("\\", "/"))
+    if name.lower().endswith(".adl"):
+        name = name[:-4]
+    return name.lower()
+
+
+def value_types_from_field_doc(d: dict) -> set[str]:
+    vt = d.get("value_types")
+    if isinstance(vt, list) and vt:
+        return {str(x) for x in vt if str(x).startswith("DV_")}
+    txt = d.get("text") or ""
+    return set(re.findall(r"(DV_[A-Z_]+)", txt))
+
+
+def extract_values_and_units(d: dict) -> tuple[list[str], list[str]]:
+    """
+    Достаёт:
+    - значения: из строки "Значения: ..." в d["text"]
+    - единицы: из фрагментов "Число (<units>)"
+    """
+    txt = d.get("text") or ""
+    values: list[str] = []
+    units: list[str] = []
+    if txt:
+        m = re.search(r"(?im)^\s*Значения:\s*(.+?)\s*$", txt)
+        if m:
+            raw = m.group(1).strip()
+            if raw:
+                parts = [p.strip() for p in raw.split(";") if p.strip()]
+                values = list(dict.fromkeys(parts))[:20]
+                for u in re.findall(r"Число\s*\(([^)]+)\)", raw):
+                    uu = u.strip()
+                    if uu:
+                        units.append(uu)
+        if not units:
+            for u in re.findall(r"Число\s*\(([^)]+)\)", txt):
+                uu = u.strip()
+                if uu:
+                    units.append(uu)
+    units = list(dict.fromkeys(units))[:12]
+    return values, units
 
 
 def effective_cross_floor(ctx, spec) -> float:
