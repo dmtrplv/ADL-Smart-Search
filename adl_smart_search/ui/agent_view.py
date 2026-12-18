@@ -14,6 +14,7 @@ from adl_smart_search.agent import (
     AgentSearchConfig,
     AgentToolkit,
     run_agent,
+    sessions,
 )
 from adl_smart_search.llm import LLMError
 from adl_smart_search.prompts import PromptConfigError
@@ -35,7 +36,6 @@ from adl_smart_search.ui.warmup import render_warmup_notice
 
 logger = logging.getLogger(__name__)
 
-AGENT_MESSAGES_KEY = "agent_chat_messages"
 AGENT_ERROR_KEY = "agent_last_error"
 AGENT_ERROR_DETAILS_KEY = "agent_last_error_details"
 AGENT_PROMPT_KEY = "agent_system"
@@ -60,6 +60,13 @@ setTimeout(() => {
     if (!box) return;
     if (win.__adlAgentScrollCleanup) {
       try { win.__adlAgentScrollCleanup(); } catch (e) {}
+    }
+    // При переключении чата сбрасываем запомненное число сообщений, чтобы
+    // история нового чата прокрутилась вниз, даже если сообщений столько же.
+    const chatId = "__CHAT_ID__";
+    if (win.__adlAgentChatId !== chatId) {
+      win.__adlAgentChatId = chatId;
+      win.__adlAgentMsgCount = -1;
     }
     const state = { observer: null, onToggle: null, onSummaryClick: null, timer: null, inputObserver: null };
     win.__adlAgentScrollCleanup = () => {
@@ -126,20 +133,16 @@ setTimeout(() => {
     });
     state.observer.observe(box, { childList: true, subtree: true });
 
-    // Резервируем под фиксированным полем ввода его реальную высоту:
-    // при росте многострочного поля история сжимается сверху, а не уходит под него.
-    const page = doc.querySelector('.st-key-agent_chat_page');
+    // Поле ввода теперь в потоке flex-колонки чата; при его росте история
+    // просто становится ниже. Если пользователь был внизу — держим низ.
     const inputBox = doc.querySelector('.st-key-agent_input');
-    const updateInputSpace = () => {
-      if (!page || !inputBox) return;
-      const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
-      const h = Math.ceil(inputBox.getBoundingClientRect().height);
-      page.style.setProperty('--agent-input-space', (h + 8) + 'px');
-      if (nearBottom) scrollToBottom(false);
+    const keepBottomOnInputResize = () => {
+      if (box.scrollHeight - box.scrollTop - box.clientHeight < 60) {
+        scrollToBottom(false);
+      }
     };
-    updateInputSpace();
     if (win.ResizeObserver && inputBox) {
-      state.inputObserver = new win.ResizeObserver(updateInputSpace);
+      state.inputObserver = new win.ResizeObserver(keepBottomOnInputResize);
       state.inputObserver.observe(inputBox);
     }
 
@@ -177,9 +180,6 @@ setTimeout(() => {
 # история чата, поле ввода закреплено внизу экрана.
 AGENT_CHAT_CSS = """
 <style>
-section[data-testid="stSidebar"],
-[data-testid="stSidebarCollapsedControl"] { display:none !important; }
-
 /* В агентском режиме не скроллим всю страницу — только историю сообщений. */
 body:has(.st-key-agent_chat_page) [data-testid="stAppScrollToBottomContainer"],
 body:has(.st-key-agent_chat_page) [data-testid="stMain"] {
@@ -225,7 +225,7 @@ body:has(.st-key-agent_chat_page) [data-testid="stLayoutWrapper"]:has(> .st-key-
   overflow: hidden !important;
   padding-left: 0 !important;
   padding-right: 0 !important;
-  padding-bottom: var(--agent-input-space, 88px) !important;
+  padding-bottom: 0 !important;
   box-sizing: border-box !important;
 }
 
@@ -324,18 +324,48 @@ body:has(.st-key-agent_chat_page) [data-testid="stLayoutWrapper"]:has(> .st-key-
   min-height: 0 !important;
 }
 
-/* Поле ввода прибито к низу экрана и выровнено по колонке чата. */
+/* Поле ввода — нижний элемент flex-колонки чата: не скроллится вместе с
+   историей и сам выравнивается по колонке при открытом/закрытом сайдбаре. */
 body:has(.st-key-agent_chat_page) .st-key-agent_input {
-  position: fixed !important;
-  left: 50% !important;
-  transform: translateX(-50%) !important;
-  bottom: 0 !important;
-  width: min(820px, 82vw) !important;
+  position: static !important;
+  left: auto !important;
+  transform: none !important;
+  bottom: auto !important;
+  width: 100% !important;
   max-width: 100% !important;
-  z-index: 1000 !important;
-  padding: 0.4rem 0 0.7rem 0 !important;
+  z-index: auto !important;
+  flex: 0 0 auto !important;
+  padding: 0.4rem 0 0.2rem 0 !important;
   box-sizing: border-box !important;
-  background: var(--background-color) !important;
+  background: transparent !important;
+}
+
+/* Сайдбар истории агентских чатов. */
+.agent-sidebar-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.7;
+  margin: 0.1rem 0 0.4rem 0;
+}
+.st-key-agent_chat_sidebar [data-testid="stVerticalBlock"] {
+  gap: 0.35rem !important;
+}
+.st-key-agent_chat_sidebar [data-testid="stButton"] button {
+  justify-content: flex-start !important;
+  text-align: left !important;
+  padding: 0.35rem 0.55rem !important;
+  min-height: 2rem !important;
+  font-size: 0.88rem !important;
+  line-height: 1.25 !important;
+}
+.st-key-agent_chat_sidebar [data-testid="stButton"] button p {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left !important;
 }
 
 /* Аватары в агентском чате не нужны: и так понятно, где чьё сообщение. */
@@ -405,20 +435,30 @@ body:has(.st-key-agent_chat_page) .st-key-agent_input {
 
 
 def _ensure_state() -> None:
-    if AGENT_MESSAGES_KEY not in st.session_state:
-        st.session_state[AGENT_MESSAGES_KEY] = []
+    sessions.ensure_agent_chats(st.session_state)
     if AGENT_ERROR_KEY not in st.session_state:
         st.session_state[AGENT_ERROR_KEY] = ""
     if AGENT_ERROR_DETAILS_KEY not in st.session_state:
         st.session_state[AGENT_ERROR_DETAILS_KEY] = ""
 
 
-def clear_agent_chat() -> None:
-    st.session_state[AGENT_MESSAGES_KEY] = []
+def _reset_agent_transient() -> None:
     st.session_state[AGENT_ERROR_KEY] = ""
     st.session_state[AGENT_ERROR_DETAILS_KEY] = ""
     st.session_state.pop("agent_last_usage", None)
     st.session_state.pop("agent_input", None)
+
+
+def start_new_agent_chat() -> None:
+    """Начать новый пустой чат; текущий непустой остаётся в истории."""
+    sessions.create_new_chat(st.session_state)
+    _reset_agent_transient()
+
+
+def switch_agent_chat(chat_id: str) -> None:
+    """Переключить активный чат из списка истории."""
+    if sessions.switch_chat(st.session_state, chat_id):
+        _reset_agent_transient()
 
 
 def _translate_for_agent(ctx: TabContext, parts: dict[str, str]):
@@ -729,7 +769,7 @@ def _render_sources(
     ctx: TabContext,
     parts: dict[str, str],
     *,
-    message_index: int,
+    message_key: str,
 ) -> None:
     if not sources:
         st.caption("Ответ без опоры на базу: источники не использованы.")
@@ -746,7 +786,7 @@ def _render_sources(
     with st.expander(
         f"Источники ({len(valid)})",
         expanded=False,
-        key=f"agent_sources_expander_{message_index}",
+        key=f"agent_sources_expander_{message_key}",
     ):
         if len(valid) == 1:
             _render_source_safe(
@@ -755,11 +795,11 @@ def _render_sources(
                 parts=parts,
                 archetype_by_key=archetype_by_key,
                 archetype_by_file=archetype_by_file,
-                card_key=f"agent_source_card_{message_index}_0",
+                card_key=f"agent_source_card_{message_key}_0",
             )
             return
         labels = [_source_tab_label(i, ref) for i, ref in enumerate(valid)]
-        tabs = st.tabs(labels, key=f"agent_sources_tabs_{message_index}")
+        tabs = st.tabs(labels, key=f"agent_sources_tabs_{message_key}")
         for index, (ref, tab) in enumerate(zip(valid, tabs)):
             with tab:
                 _render_source_safe(
@@ -768,20 +808,26 @@ def _render_sources(
                     parts=parts,
                     archetype_by_key=archetype_by_key,
                     archetype_by_file=archetype_by_file,
-                    card_key=f"agent_source_card_{message_index}_{index}",
+                    card_key=f"agent_source_card_{message_key}_{index}",
                 )
 
 
-def _render_messages(ctx: TabContext, parts: dict[str, str]) -> None:
-    messages = st.session_state.get(AGENT_MESSAGES_KEY) or []
-    for position, message in enumerate(messages):
+def _render_messages(
+    ctx: TabContext,
+    parts: dict[str, str],
+    *,
+    messages: list[dict],
+    chat_id: str,
+) -> None:
+    for position, message in enumerate(messages or []):
         if not isinstance(message, dict):
             continue
         role = str(message.get("role") or "")
         content = str(message.get("content") or "")
         if role not in ("user", "assistant") or not content:
             continue
-        with st.container(key=f"agent_chatmsg_{position}_{role}"):
+        message_key = f"{chat_id}_{position}"
+        with st.container(key=f"agent_chatmsg_{message_key}_{role}"):
             with st.chat_message(role):
                 if role == "assistant":
                     st.markdown(highlight_refs_markdown(content))
@@ -789,7 +835,7 @@ def _render_messages(ctx: TabContext, parts: dict[str, str]) -> None:
                         list(message.get("sources") or []),
                         ctx,
                         parts,
-                        message_index=position,
+                        message_key=message_key,
                     )
                 else:
                     st.markdown(content)
@@ -807,7 +853,7 @@ def _history_from_messages(messages: list[dict]) -> list[dict[str, str]]:
     return out
 
 
-def _render_scroll_iframe() -> None:
+def _render_scroll_iframe(chat_id: str) -> None:
     """Инъекция JS автоскролла; уникальный комментарий заставляет скрипт
     перезапускаться на каждом rerun Streamlit."""
     if "_agent_scroll_token" not in st.session_state:
@@ -815,16 +861,57 @@ def _render_scroll_iframe() -> None:
     seq = int(st.session_state.get("_agent_scroll_seq") or 0) + 1
     st.session_state["_agent_scroll_seq"] = seq
     token = st.session_state["_agent_scroll_token"]
+    script = _AGENT_SCROLL_JS.replace("__CHAT_ID__", str(chat_id))
     st.iframe(
-        f"{_AGENT_SCROLL_JS}\n<!-- agent-scroll-{token}-{seq} -->",
+        f"{script}\n<!-- agent-scroll-{token}-{seq} -->",
         height=1,
     )
+
+
+def _render_agent_sidebar() -> None:
+    chats = sessions.get_chats(st.session_state)
+    active_id = sessions.get_active_chat_id(st.session_state)
+    active_messages = sessions.get_active_messages(st.session_state)
+    with st.sidebar:
+        with st.container(key="agent_chat_sidebar"):
+            st.markdown(
+                '<div class="agent-sidebar-title">Чаты</div>',
+                unsafe_allow_html=True,
+            )
+            st.button(
+                "Новый чат",
+                key="agent_new_chat_btn",
+                use_container_width=True,
+                disabled=not bool(active_messages),
+                on_click=start_new_agent_chat,
+            )
+            if chats:
+                st.caption(
+                    f"Последние чаты: {len(chats)} из {sessions.MAX_AGENT_CHATS}"
+                )
+                for chat in chats:
+                    title = str(chat.get("title") or sessions.DEFAULT_CHAT_TITLE)
+                    is_active = chat["id"] == active_id
+                    st.button(
+                        title,
+                        key=f"agent_chat_open_{chat['id']}",
+                        use_container_width=True,
+                        type="primary" if is_active else "secondary",
+                        on_click=switch_agent_chat,
+                        args=(chat["id"],),
+                        help=title,
+                    )
+            else:
+                st.caption(
+                    "История чатов этой сессии появится здесь (до 10)."
+                )
 
 
 def render_agent_view(ctx: TabContext) -> None:
     """Рисует полноэкранный чат агентского режима (без вкладок поиска)."""
     _ensure_state()
     st.markdown(AGENT_CHAT_CSS, unsafe_allow_html=True)
+    _render_agent_sidebar()
     with st.container(key="agent_chat_page"):
         _render_agent_chat(ctx)
 
@@ -834,19 +921,10 @@ def _render_agent_chat(ctx: TabContext) -> None:
     prompt_ready = bool(str(parts.get(AGENT_PROMPT_KEY) or "").strip())
     llm_ready = not (getattr(ctx, "llm_setup_msg", "") or ctx.llm_provider is None)
     input_disabled = not llm_ready or not prompt_ready
-    messages = list(st.session_state.get(AGENT_MESSAGES_KEY) or [])
+    active_chat_id = sessions.get_active_chat_id(st.session_state)
+    messages = sessions.get_active_messages(st.session_state)
 
-    title_col, action_col = st.columns([4, 1], vertical_alignment="center")
-    with title_col:
-        st.subheader("ИИ-помощник (alpha)")
-    with action_col:
-        st.button(
-            "Новый чат",
-            key="agent_new_chat_btn",
-            use_container_width=True,
-            disabled=not bool(messages),
-            on_click=clear_agent_chat,
-        )
+    st.subheader("ИИ-помощник (alpha)")
     st.caption(
         "Экспериментальный режим: ИИ сам ищет архетипы и поля в базе "
         "и показывает использованные источники. Используется ИИ Соцблока. "
@@ -887,12 +965,12 @@ def _render_agent_chat(ctx: TabContext) -> None:
         )
 
     with st.container(key="agent_chat_history"):
-        _render_messages(ctx, parts)
+        _render_messages(ctx, parts, messages=messages, chat_id=active_chat_id)
         pending_slot = st.empty()
         warmup_slot = st.empty()
         status_slot = st.empty()
         thinking_slot = st.empty()
-    _render_scroll_iframe()
+    _render_scroll_iframe(active_chat_id)
 
     user_q = st.chat_input(
         "Спросите про архетипы и поля…",
@@ -907,9 +985,9 @@ def _render_agent_chat(ctx: TabContext) -> None:
         return
 
     history = _history_from_messages(messages)
-    messages = list(st.session_state.get(AGENT_MESSAGES_KEY) or [])
+    messages = sessions.get_active_messages(st.session_state)
     messages.append({"role": "user", "content": question})
-    st.session_state[AGENT_MESSAGES_KEY] = messages
+    sessions.save_chat_messages(st.session_state, active_chat_id, messages)
     st.session_state[AGENT_ERROR_KEY] = ""
     st.session_state[AGENT_ERROR_DETAILS_KEY] = ""
     with pending_slot.container():
@@ -948,15 +1026,17 @@ def _render_agent_chat(ctx: TabContext) -> None:
                     on_event=_on_event,
                 )
         store_last_usage("agent", ctx.llm_provider)
-        messages = list(st.session_state.get(AGENT_MESSAGES_KEY) or [])
-        messages.append(
+        saved_messages = sessions.get_chat_messages(st.session_state, active_chat_id)
+        saved_messages.append(
             {
                 "role": "assistant",
                 "content": result.answer,
                 "sources": list(result.sources or []),
             }
         )
-        st.session_state[AGENT_MESSAGES_KEY] = messages
+        sessions.save_chat_messages(
+            st.session_state, active_chat_id, saved_messages
+        )
     except PromptConfigError as e:
         st.session_state[AGENT_ERROR_KEY] = e.user_message
     except LLMError as e:

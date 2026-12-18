@@ -194,10 +194,15 @@ def test_agent_view_sends_question_shows_sources_and_clears_chat():
     assert at.chat_input[0].disabled is False
     assert any("ИИ Соцблока" in caption.value for caption in at.caption)
     assert any("Требуется запущенный OpenVPN" in caption.value for caption in at.caption)
+    assert any(button.label == "Новый чат" for button in at.button)
 
     at.chat_input[0].set_value("Какая температура тела?").run()
 
-    messages = at.session_state["agent_chat_messages"]
+    chats = at.session_state["agent_chats"]
+    assert len(chats) == 1
+    old_chat_id = chats[0]["id"]
+    assert chats[0]["title"] == "Какая температура тела?"
+    messages = chats[0]["messages"]
     assert [m["role"] for m in messages] == ["user", "assistant"]
     assert "body_temperature" in messages[1]["content"]
     assert messages[1]["sources"][0]["kind"] == "archetype"
@@ -209,8 +214,17 @@ def test_agent_view_sends_question_shows_sources_and_clears_chat():
 
     next(button for button in at.button if button.label == "Новый чат").click().run()
 
-    assert at.session_state["agent_chat_messages"] == []
+    assert at.session_state["agent_active_chat_id"] != old_chat_id
+    assert len(at.session_state["agent_chats"]) == 1
+    assert at.session_state["agent_chats"][0]["messages"] == messages
     assert len(at.chat_message) == 0
+
+    # Клик по чату в сайдбаре возвращает его сообщения.
+    next(
+        button for button in at.button if button.label == "Какая температура тела?"
+    ).click().run()
+    assert at.session_state["agent_active_chat_id"] == old_chat_id
+    assert len(at.chat_message) == 2
 
 
 def test_agent_sources_have_single_expander_level_and_tabs():
@@ -251,12 +265,18 @@ def test_chat_code_highlighting_is_not_overridden_in_either_chat():
         assert 'stChatMessageContent"] code' not in css
 
 
+def test_agent_chat_css_keeps_sidebar_and_collapse_control():
+    assert 'section[data-testid="stSidebar"]' not in AGENT_CHAT_CSS
+    assert "stSidebarCollapsedControl" not in AGENT_CHAT_CSS
+
+
 def test_agent_view_marks_answer_without_sources():
     at = AppTest.from_string(AGENT_VIEW_APP, default_timeout=30).run()
 
     at.chat_input[0].set_value("Ответь без источников").run()
 
-    messages = at.session_state["agent_chat_messages"]
+    messages = at.session_state["agent_chats"][0]["messages"]
+    assert [m["role"] for m in messages] == ["user", "assistant"]
     assert messages[1]["role"] == "assistant"
     assert messages[1]["sources"] == []
     assert any("Ответ без опоры на базу" in c.value for c in at.caption)
