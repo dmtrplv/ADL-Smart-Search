@@ -379,20 +379,9 @@ section[data-testid="stSidebar"] div[data-testid="stTextInput"] {
   margin-top: 0 !important;
 }
 
-/* Аватары: приглушённые оттенки вместо ярких красного/оранжевого.
-   Иконка наследует цвет текста, поэтому читается и в светлой, и в тёмной теме. */
-section[data-testid="stSidebar"] [data-testid="stChatMessageAvatarUser"],
-section[data-testid="stSidebar"] [data-testid="stChatMessageAvatarAssistant"] {
-  color: inherit !important;
-  border: 1px solid transparent;
-}
-section[data-testid="stSidebar"] [data-testid="stChatMessageAvatarUser"] {
-  background-color: rgba(31, 119, 180, 0.18) !important;
-  border-color: rgba(31, 119, 180, 0.38);
-}
-section[data-testid="stSidebar"] [data-testid="stChatMessageAvatarAssistant"] {
-  background-color: rgba(128, 128, 128, 0.16) !important;
-  border-color: rgba(128, 128, 128, 0.38);
+/* Аватары в чате сайдбара скрыты — больше места для сообщений. */
+section[data-testid="stSidebar"] [class*="chatmsg"] [data-testid^="stChatMessageAvatar"] {
+  display: none !important;
 }
 /* Раскладка чата: история скроллится, поле ввода всегда внизу сайдбара. */
 /* Компактная шапка сайдбара: кнопка сворачивания остаётся, но над чатом
@@ -427,11 +416,19 @@ section[data-testid="stSidebar"] [class*="chat_panel"] > div:has([class*="chat_c
   margin-top: auto;
 }
 section[data-testid="stSidebar"] [class*="chat_history"] {
+  display: flex;
+  flex-direction: column;
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding-right: 2px;
+}
+/* История растёт снизу вверх: при малом числе сообщений они прижаты к полю ввода. */
+section[data-testid="stSidebar"] [class*="chat_history"]::before {
+  content: "";
+  flex: 0 0 auto;
+  margin-top: auto;
 }
 section[data-testid="stSidebar"] [class*="chat_composer"] {
   position: sticky;
@@ -454,6 +451,11 @@ section[data-testid="stSidebar"] [class*="chat_composer"] textarea {
   height: auto !important;
   overflow-y: auto;
   resize: none;
+}
+/* Счётчик символов не показываем; ограничение max_chars продолжает работать. */
+section[data-testid="stSidebar"] [class*="chat_composer"]
+  div:has(> [data-testid="InputInstructions"]) {
+  display: none !important;
 }
 .src-badge {
   display: inline-block;

@@ -6,6 +6,8 @@
 отрисовки вкладки.
 """
 
+import uuid
+
 import streamlit as st
 
 from adl_smart_search.llm import chat_with_continuation
@@ -180,12 +182,21 @@ def render_chat_sidebar(
                             st.caption(f"{ctx_title}: {ctx_note}")
                         render_usage_caption(prefix)
 
-                st.iframe(_CHAT_SCROLL_JS.replace("__PREFIX__", prefix), height=1)
+                if "_chat_scroll_token" not in st.session_state:
+                    st.session_state["_chat_scroll_token"] = uuid.uuid4().hex
+                scroll_seq = int(st.session_state.get("_chat_scroll_seq") or 0) + 1
+                st.session_state["_chat_scroll_seq"] = scroll_seq
+                scroll_token = st.session_state["_chat_scroll_token"]
+                st.iframe(
+                    _CHAT_SCROLL_JS.replace("__PREFIX__", prefix)
+                    + f"\n<!-- chat-scroll-{scroll_token}-{prefix}-{scroll_seq} -->",
+                    height=1,
+                )
                 # Сюда же попадёт будущий ответ: сначала спиннер, после rerun — сообщения.
                 thinking_placeholder = st.empty()
 
                 with st.container(key=f"{prefix}_chat_composer"):
-                    if starting_new and sel and spec.context_tokens_key:
+                    if ctx.dev_mode and starting_new and sel and spec.context_tokens_key:
                         budget = int(st.session_state.get(spec.context_tokens_key) or 0)
                         if budget > 0:
                             st.caption(

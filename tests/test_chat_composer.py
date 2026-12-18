@@ -2,6 +2,8 @@ from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
 
+from adl_smart_search.ui.search_tab import CHAT_SIDEBAR_CSS
+
 APP = str(Path(__file__).resolve().parents[1] / "app.py")
 
 
@@ -48,3 +50,9 @@ def test_reset_button_stays_enabled_without_selection(tmp_path, monkeypatch):
 
     reset = next(b for b in at.button if b.label == "Сбросить чат")
     assert reset.disabled is False
+
+
+def test_sidebar_chat_hides_avatars_and_anchors_history_bottom():
+    assert "stChatMessageAvatar" in CHAT_SIDEBAR_CSS
+    assert 'section[data-testid="stSidebar"] [class*="chat_history"]::before' in CHAT_SIDEBAR_CSS
+    assert "InputInstructions" in CHAT_SIDEBAR_CSS
