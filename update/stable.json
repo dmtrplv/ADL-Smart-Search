@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "channel": "stable",
-  "published_at": "2026-12-15T14:57:40+00:00",
-  "notes": "# ADL Smart Search 1.1.0\n\nНовый основной провайдер ИИ — **«ИИ Соцблока»**.\n\n## Что нового\n\n- Добавлена поддержка корпоративного OpenAI-совместимого провайдера **«ИИ Соцблока»** (endpoint `https://ai.mos.social/api`, модель `Qwen4`, ключ — `OPENAI_API_KEY` в `config/.env`).\n- «ИИ Соцблока» стоит первым в списке провайдеров и выбран по умолчанию (`chat_provider: \"openai_compatible\"` в `config/llm.json`).\n- Порядок провайдеров: **ИИ Соцблока → ГигаЧат → МЭШ.ИИ.Хаб**. ГигаЧат и МЭШ.ИИ.Хаб сохранены.\n- В dev-настройках → «LLM» блок «ИИ Соцблока» вынесен первым: base URL, API key (только на сессию), модель и отдельная модель для перевода/расширения.\n- В чате обновлены подписи и подсказка переключателя провайдеров.\n\n## Обновление\n\nОбновление с 1.0.1 поддерживается автоматически: приложение увидит 1.1.0, скачает дельту или полный архив и перезапустится. Данные, индексы и `config/` при обновлении не затрагиваются.",
+  "published_at": "2026-12-18T13:14:06+00:00",
+  "notes": "# ADL Smart Search 1.2.0\n\nНовый опциональный агентский режим **«ИИ-помощник (alpha)»** и обновления интерфейса чатов.\n\n## Что нового\n\n- Добавлен отдельный режим **«ИИ-помощник (alpha)»** (переключатель в шапке рядом с dev-режимом):\n  - ИИ сам вызывает инструменты поиска `search_archetypes`, `search_fields`, `get_archetype` и отвечает по найденным данным;\n  - для «ИИ Соцблока» используется нативный OpenAI-совместимый tool calling;\n  - под ответом показывается раскрывающийся блок «Источники» с `full_context` (для CKM — с переводом); если источников нет, ответ помечается как ответ без опоры на базу;\n  - добавлен лимит шагов на вопрос, защита от зацикливания и уведомление о прогреве локальной модели эмбеддингов при первом поиске.\n- В агентском режиме добавлена **история чатов в левом сайдбаре** (только в рамках сессии, до 10 чатов):\n  - заголовок чата — первый вопрос пользователя; активный чат выделен;\n  - кнопка «Новый чат» находится сверху сайдбара;\n  - переключение чатов сохраняет сообщения и источники; при превышении лимита удаляется самый старый чат.\n- Обновлён интерфейс чатов:\n  - история в сайдбаре растёт снизу вверх, как в агентском режиме;\n  - в чате сайдбара скрыты аватары и счётчик символов (лимит ввода сохранён);\n  - в агентском чате — центрированная колонка, сообщения-бабблы без аватаров, компактные заголовки и карточки источников;\n  - поле ввода закреплено внизу колонки чата и корректно выравнивается при открытом сайдбаре;\n  - добавлен автоскролл к новым сообщениям и раскрытым источникам;\n  - уменьшено пустое место над заголовком, кнопка завершения работы заменена на квадратный красный крестик с подсказкой;\n  - в истории запросов больше не предлагается значение, совпадающее с только что введённым;\n  - подпись о лимите контекста для ИИ в пользовательском режиме скрыта (остаётся в dev-режиме).\n- Провайдер **«МЭШ.ИИ.Хаб»** скрыт из пользовательской радиокнопки выбора провайдера в обычном чате; его код и настройки в dev-панели сохранены.\n- Уточнены промпты агентского режима: ограничение эмодзи и русскоязычные пояснения при сохранении точного цитирования ID архетипов, at-кодов, типов и исходных названий полей.\n\n## Обновление\n\nОбновление с 1.1.0, 1.0.1 и 1.0.0 поддерживается автоматически через дельты; с более старых версий — через полный архив. Данные, индексы и `config/` при обновлении не затрагиваются.\n\nДля агентского режима в `config/prompts.json` нужен необязательный ключ `agent_system`; без него режим покажет предупреждение, а обычный поиск продолжит работать.",
   "managed_roots": [
     "ADL-Smart-Search.exe",
     "ADL-Smart-Search-Updater.exe",
@@ -15,13 +15,13 @@
   "files": [
     {
       "path": "ADL-Smart-Search-Updater.exe",
-      "size": 11114343,
-      "sha256": "b0122c28cfcf2330c0a2d67ec0211686b1edc8819674208cd304a08c8846c254"
+      "size": 11114998,
+      "sha256": "2d8b65ddf790ebe5a9c36e82dcd24ae10ba64e54639473fc466f415b1d18419c"
     },
     {
       "path": "ADL-Smart-Search.exe",
-      "size": 73408958,
-      "sha256": "51ee591495e1ab8e18be1ac1d1bd6dba42e8259a4b5623f553dddfb8b72bc8a4"
+      "size": 73421226,
+      "sha256": "c23e397758d75039b96d20fd4c2f6f2000e9fa80802d0e587f0cf363913d015f"
     },
     {
       "path": "_internal/81d243bd2c585b0f4821__mypyc.cp312-win_amd64.pyd",
@@ -65,8 +65,8 @@
     },
     {
       "path": "_internal/README.md",
-      "size": 61945,
-      "sha256": "786a9f8adeecffabbdc4abf7e0c3cf7ed3bc9012dc24ce16c93b490b5909d901"
+      "size": 64873,
+      "sha256": "1d3f55996507e6395bd8c4e1ea90554224d01f05a7a5cc0af657c3fcc7fca01b"
     },
     {
       "path": "_internal/VCOMP140.DLL",
@@ -161,12 +161,32 @@
     {
       "path": "_internal/adl_smart_search/__init__.py",
       "size": 230,
-      "sha256": "0456435fbc04975dcededd6c7b9f778cf307f984abcf80183e59c2e3a794fe9e"
+      "sha256": "70e61e94430137fd0cb61b9e660082cc7d2dab6bfaafcaa7b018dad7f216cdfb"
     },
     {
       "path": "_internal/adl_smart_search/adl_parser.py",
       "size": 25016,
       "sha256": "923409efdd0caef8f47e64d398e20a7dcdcc558709bf9cc5cb9602e4e0fbd715"
+    },
+    {
+      "path": "_internal/adl_smart_search/agent/__init__.py",
+      "size": 624,
+      "sha256": "51b1374235163b58bc727ad5bee4b405a32287d66b427a0f90551191a219ee24"
+    },
+    {
+      "path": "_internal/adl_smart_search/agent/runtime.py",
+      "size": 17983,
+      "sha256": "6298a8cfb75ecc2a863987113fd6d32fe2be6460b42218367931aec6b2aba829"
+    },
+    {
+      "path": "_internal/adl_smart_search/agent/sessions.py",
+      "size": 7248,
+      "sha256": "eb78be06da1a1f9e5f7da63997f1ee3e5fa17d8aa29d14fcae1aef8ca7f43477"
+    },
+    {
+      "path": "_internal/adl_smart_search/agent/tools.py",
+      "size": 31600,
+      "sha256": "7eb7a7c3dab588d85331f0611f832781b35d8f4e7cb2ab37ffad308b37d5dadf"
     },
     {
       "path": "_internal/adl_smart_search/app_paths.py",
@@ -190,8 +210,8 @@
     },
     {
       "path": "_internal/adl_smart_search/config.py",
-      "size": 9677,
-      "sha256": "b1b2049e7f5d6b2c371e2ebcf4c6eee5170dfde839f516da8916ec68de7e9909"
+      "size": 9749,
+      "sha256": "0e6131319b11138bee836e844131eb111dcb0e89b61df87a1a6f1e216b1792b3"
     },
     {
       "path": "_internal/adl_smart_search/context_builder.py",
@@ -220,8 +240,8 @@
     },
     {
       "path": "_internal/adl_smart_search/index_cache.py",
-      "size": 3720,
-      "sha256": "e27e6625aca022d797ed6785183aa6c7e459600ee6bfd681128fc40cf58c42ca"
+      "size": 4646,
+      "sha256": "f503a45e03aba018a64e4980aa0b6916431c164939e0b6a1f0d0e7de24039bd3"
     },
     {
       "path": "_internal/adl_smart_search/index_files.py",
@@ -234,9 +254,59 @@
       "sha256": "f54ebbd713a69371db663f8d8ad8c5126b8c67a8f2d1c240e7ed3f349e80233b"
     },
     {
-      "path": "_internal/adl_smart_search/llm.py",
-      "size": 45143,
-      "sha256": "b3c1ccacbaf2feff4fe7fdad6009c01c06ed1e598a015081639b58816f1dbc68"
+      "path": "_internal/adl_smart_search/lexical_index.py",
+      "size": 10950,
+      "sha256": "9964bdbb8d7f3cf83758b955684f060c362a2211f0d5f138795fce0b56a51a67"
+    },
+    {
+      "path": "_internal/adl_smart_search/llm/__init__.py",
+      "size": 2180,
+      "sha256": "4d465fe06004ba941aefbbd047c0d12c0b11449c2b5345f5bec4dece66f39da6"
+    },
+    {
+      "path": "_internal/adl_smart_search/llm/base.py",
+      "size": 8285,
+      "sha256": "128e1118468e28415e67ced1f4d10b49dcac0e462c6e4d9149ace4a79db6263d"
+    },
+    {
+      "path": "_internal/adl_smart_search/llm/build.py",
+      "size": 4474,
+      "sha256": "6ef9e3f876757eaaaf997baf3f2ebade364dc76775d98d5b6b1b14c7802afaf4"
+    },
+    {
+      "path": "_internal/adl_smart_search/llm/corp_async.py",
+      "size": 13218,
+      "sha256": "bdb110d30c8fcb2c580cd9f5835f8c2f21c2c7be6446d9a2144f33be325b1ab3"
+    },
+    {
+      "path": "_internal/adl_smart_search/llm/gigachat.py",
+      "size": 9765,
+      "sha256": "4e5c7636b0da48fb9e9c8f4791c9e5d20f77a22ec039ac427b33595be917777a"
+    },
+    {
+      "path": "_internal/adl_smart_search/llm/http.py",
+      "size": 6108,
+      "sha256": "24a940f616f0f5a57ed1f468858959d65e81e5b95c6f0123173eeea3c95ee1c6"
+    },
+    {
+      "path": "_internal/adl_smart_search/llm/ollama.py",
+      "size": 2807,
+      "sha256": "bd045ec97439da4b0b45de91689f7ace435c38e9fc88b7190552ff0540db3fde"
+    },
+    {
+      "path": "_internal/adl_smart_search/llm/openai_compatible.py",
+      "size": 6753,
+      "sha256": "1240afdaab2faf40d8a02616a6c12a6dcd030b7e4417d178c70755a57f8830c5"
+    },
+    {
+      "path": "_internal/adl_smart_search/llm_providers.py",
+      "size": 14761,
+      "sha256": "a8c61dca0eba9f6f80ffe92e0d1a65de21733052e4e3e4a5b9cd17aade934702"
+    },
+    {
+      "path": "_internal/adl_smart_search/llm_settings.py",
+      "size": 9700,
+      "sha256": "104e14df1f54bec6b6448984267ad8e8c424132778ba05d32feb062d095eb188"
     },
     {
       "path": "_internal/adl_smart_search/logging_setup.py",
@@ -250,8 +320,8 @@
     },
     {
       "path": "_internal/adl_smart_search/prompts.py",
-      "size": 8369,
-      "sha256": "5d352bd1941e32db88c05299b2a459c232601005401a593de695a3c89d172195"
+      "size": 8622,
+      "sha256": "fcd044e55850ced49d2d149213b7e6472999bb4f15add25a22dd3c6c66da4830"
     },
     {
       "path": "_internal/adl_smart_search/query_expand.py",
@@ -270,8 +340,18 @@
     },
     {
       "path": "_internal/adl_smart_search/scoring.py",
-      "size": 35519,
-      "sha256": "02275322ae46bb47e9aab21bc342a49cc83ba22bffbbdc47b2cc44a6f25baa53"
+      "size": 36882,
+      "sha256": "75ad07a564b8ce7b55616e000dcc35ad44c5a3dcb27007b1ef5fe0df15d264ba"
+    },
+    {
+      "path": "_internal/adl_smart_search/search_history.py",
+      "size": 7954,
+      "sha256": "663047e72c9ea026c97829214484d9b82dbaa3e04930003f177db8a030daf6c6"
+    },
+    {
+      "path": "_internal/adl_smart_search/search_service.py",
+      "size": 13022,
+      "sha256": "8e6493cec2a76dfae490f2d54f701df731ac960bdcfdc99f460e3321f80f0fb3"
     },
     {
       "path": "_internal/adl_smart_search/sources.py",
@@ -284,9 +364,14 @@
       "sha256": "46494157f4f19b44ac06bf8270226aabaa3b95e30d0b0055faa7b0c0c1d23dab"
     },
     {
+      "path": "_internal/adl_smart_search/ui/agent_view.py",
+      "size": 40938,
+      "sha256": "076f73ecc7607b3a5d84ae468633aabba1d070257cf0c29f86e1074b94f5b747"
+    },
+    {
       "path": "_internal/adl_smart_search/ui/context.py",
-      "size": 4419,
-      "sha256": "3fa8a32aee8cb08e89aabc739a8d6e8c6c9fa2057aaad841c4674f9fb1f41401"
+      "size": 4446,
+      "sha256": "5987cc34f2abf95ede05ec65367cdfba0aeb7c78f1b64acaaa7cae9b818a4352"
     },
     {
       "path": "_internal/adl_smart_search/ui/dialog.py",
@@ -300,38 +385,53 @@
     },
     {
       "path": "_internal/adl_smart_search/ui/llm_provider.py",
-      "size": 26038,
-      "sha256": "708f88288b2c1e2242624beba889a28ed5b9e970d02648d1141ea1edf63726a5"
+      "size": 9378,
+      "sha256": "25447a7f14e9071832ad3f7de8c9232b85b0cffb45caf977aa4622644e52aaff"
+    },
+    {
+      "path": "_internal/adl_smart_search/ui/search_chat.py",
+      "size": 17896,
+      "sha256": "248e58747509dce3ee47a727f3c0ea897ff1ddda566feb1d4c8cd1131aea5b01"
     },
     {
       "path": "_internal/adl_smart_search/ui/search_tab.py",
-      "size": 97704,
-      "sha256": "11cd204741fb3cdb350818056d257d0ef602c12bec6b2eff616e4718512d9537"
+      "size": 84159,
+      "sha256": "474c0e1f36219f7a4d70f2ee6aac51f6ce5cd921be2968a971be63609c4197f1"
     },
     {
       "path": "_internal/adl_smart_search/ui/settings.py",
-      "size": 25224,
-      "sha256": "5861443d2835a85d51bf8014961016046917353a120bdf14ae3333ae9d43df3d"
+      "size": 22769,
+      "sha256": "9c69414bc58a8b4f2b2f8a6435633475c30d44fe9ae6049775776f7a720cc80f"
     },
     {
       "path": "_internal/adl_smart_search/ui/sidebar.py",
-      "size": 104513,
-      "sha256": "a8e00cd015a930b22e85e3ff7d522fde1109f9e69d82a3a30c1a160aa5135417"
+      "size": 60080,
+      "sha256": "e88926085d2dcd0c575cf9afadaeaadead32b02e069f722954ce8e9cb733738b"
+    },
+    {
+      "path": "_internal/adl_smart_search/ui/sidebar_llm.py",
+      "size": 44038,
+      "sha256": "06f1be38f6b62fc117b6b89203c652d255dc7a4b55eb573bafea28950aaf3b99"
     },
     {
       "path": "_internal/adl_smart_search/ui/tab_archetypes.py",
-      "size": 6787,
-      "sha256": "1fc302c0b8667fb2a6ecb53fd1b446b6e9b5d59e0619737fcc174f19689007d4"
+      "size": 5661,
+      "sha256": "3941e14bc2240a576f20ba9bc47ac8b757899f5b06b9b8c58c90f0f7d5ac3449"
     },
     {
       "path": "_internal/adl_smart_search/ui/tab_fields.py",
-      "size": 11717,
-      "sha256": "e53bb2906e24d48b297df37dc798e653847beffd11d83b0fa1f784dbc8101bbd"
+      "size": 10292,
+      "sha256": "649fb88844bd9a0fab171c477f8c8a3fcc9e764f801b0281f986b6171ee2bf51"
     },
     {
       "path": "_internal/adl_smart_search/ui/utils.py",
       "size": 1017,
       "sha256": "521fea9dbe5107a84489c04ba7a506d0040f4922d0cee7959f39436fc6aa9ae7"
+    },
+    {
+      "path": "_internal/adl_smart_search/ui/warmup.py",
+      "size": 1300,
+      "sha256": "7d67537e483c935ab995a467950616119be3280bf9180cee7c111efba10bb3ea"
     },
     {
       "path": "_internal/adl_smart_search/update_apply.py",
@@ -390,8 +490,8 @@
     },
     {
       "path": "_internal/app.py",
-      "size": 22442,
-      "sha256": "acf8ab9e09c5eceac4c300a044ee0aaa8c63cb1c82a3eb95ed5789e044305ba0"
+      "size": 25739,
+      "sha256": "1b7a0dc34fc793129c45a4c3ec8db1cd735d33e907565d1ebbd246d4bcaeb21b"
     },
     {
       "path": "_internal/attrs-26.1.0.dist-info/INSTALLER",
@@ -421,7 +521,7 @@
     {
       "path": "_internal/base_library.zip",
       "size": 1333717,
-      "sha256": "5fe4726af789887dd1dad7be8c0a480680d03b9b49444f7e28953629d9de41dd"
+      "sha256": "460fd27fd3d178b0762e11047f2211ec6338c250d199e2ae547a0a40569a6660"
     },
     {
       "path": "_internal/certifi/cacert.pem",
@@ -33081,30 +33181,30 @@
     {
       "path": "version.json",
       "size": 73,
-      "sha256": "45b8f3e1fb01a8a71ff8754ed9abed9b58531257e008672ac776baa0deec64bf"
+      "sha256": "0011bab3e9b738b624e4a8eb03e6c96dba8defe016b70502462b9b0c4108add9"
     }
   ],
   "assets": {
     "full": {
-      "url": "https://github.com/dmtrplv/ADL-Smart-Search/releases/download/v1.1.0/ADL-Smart-Search-1.1.0-full.zip",
-      "size": 733758135,
-      "sha256": "95af142f94c238464a0225de524fe563dbf63d30257c604055baadd2e69decf4"
+      "url": "https://github.com/dmtrplv/ADL-Smart-Search/releases/download/v1.2.0/ADL-Smart-Search-1.2.0-full.zip",
+      "size": 733820807,
+      "sha256": "1c185aed29146f60fae20c8d196b9ef644a1bfa001bd148223c806e2b3ca8af3"
     },
     "deltas": {
-      "0.9.1": {
-        "url": "https://github.com/dmtrplv/ADL-Smart-Search/releases/download/v1.1.0/delta-0.9.1-to-1.1.0.zip",
-        "size": 84578497,
-        "sha256": "bba661ab8655d505b959cf208dc8469aa9aac6b2740536d83cab980c549ebc57"
-      },
       "1.0.0": {
-        "url": "https://github.com/dmtrplv/ADL-Smart-Search/releases/download/v1.1.0/delta-1.0.0-to-1.1.0.zip",
-        "size": 84358627,
-        "sha256": "16f1e0e34208291ee604aade0c6b6b70cca86cf2ec371a4b5c1e5fa02b2d9cbd"
+        "url": "https://github.com/dmtrplv/ADL-Smart-Search/releases/download/v1.2.0/delta-1.0.0-to-1.2.0.zip",
+        "size": 84479390,
+        "sha256": "6bdafd793a9df15e3ad611736a71aaa26abd48cc964fe5e72210f516ebae4fa1"
       },
       "1.0.1": {
-        "url": "https://github.com/dmtrplv/ADL-Smart-Search/releases/download/v1.1.0/delta-1.0.1-to-1.1.0.zip",
-        "size": 84354028,
-        "sha256": "7ccda8f84e16b6833fba7f7ca916e561ca1a36b43280df26be3860ddefce6230"
+        "url": "https://github.com/dmtrplv/ADL-Smart-Search/releases/download/v1.2.0/delta-1.0.1-to-1.2.0.zip",
+        "size": 84479390,
+        "sha256": "6bdafd793a9df15e3ad611736a71aaa26abd48cc964fe5e72210f516ebae4fa1"
+      },
+      "1.1.0": {
+        "url": "https://github.com/dmtrplv/ADL-Smart-Search/releases/download/v1.2.0/delta-1.1.0-to-1.2.0.zip",
+        "size": 84479390,
+        "sha256": "6bdafd793a9df15e3ad611736a71aaa26abd48cc964fe5e72210f516ebae4fa1"
       }
     }
   }
